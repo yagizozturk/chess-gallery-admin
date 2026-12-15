@@ -45,7 +45,7 @@ export default async function PuzzlesPage({ searchParams }: PageProps<"/puzzles"
     <>
       <PageHeader
         title="Puzzle'lar"
-        description={`${fmtNumber(total)} puzzle. Oyun, oyuncunun rating'ine yakın aktif puzzle'lardan adım tipine uyanı seçer; pasif puzzle'lar seçilmez.`}
+        description={`${fmtNumber(total)} puzzle. Oyun her adımda oyuncunun rating'ine yakın (±150, gerekirse genişleyen pencere), çözmediği aktif bir puzzle seçer; tip seçimi etkilemez, pasif puzzle seçilmez.`}
         actions={
           <>
             <Button variant="outline" render={<Link href="/puzzles/import" />}>

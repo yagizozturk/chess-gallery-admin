@@ -103,7 +103,7 @@ export function PuzzleFormCard({
                   name="type"
                   label="Tip"
                   options={PUZZLE_TYPES.map((t) => ({ value: t, label: PUZZLE_TYPE_LABELS[t] }))}
-                  description="Oyun, adımın tipine uyan puzzle'ı seçer."
+                  description="Oyun puzzle seçerken tipe bakmaz; tip uygulamaya bilgi olarak gider."
                 />
                 <TextField control={form.control} name="rating" label="Rating (100–3500)" type="number" inputMode="numeric" />
                 <TextField control={form.control} name="rating_deviation" label="Rating sapması (0–500, ops.)" type="number" inputMode="numeric" />

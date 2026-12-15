@@ -33,3 +33,8 @@
 14. **Rating filtresi** üst sınırın üstündeki puzzle'ları dışarıda bırakır (script'te son dilim üst sınırın üstüne açıktı). Limit, script'teki gibi 100'lük dilimlere round-robin dağıtılır. Kimlikler script'le aynı UUIDv5 kuralıyla üretilir; `(source, source_id)` ya da id'si zaten olan puzzle atlanır.
 15. **Oynanmış puzzle'ı düzenleme** serbest ama hamle değişikliği uyarı gösterir ve audit'e `puzzle.update_played_moves` olarak önceki hâliyle yazılır. İçe aktarılmış puzzle'ın `source_id`'si değiştirilemez (yeniden içe aktarmada tekrar eklenmesin diye). Silme sadece hiç denemesi ve ilerleme kaydı yoksa; aksi hâlde pasifleştirme.
 16. **Elle eklenen puzzle** `source='manual'`; kurulum hamlesi boş bırakılabilir (oyuncu `start_fen`'den başlar, şemada izinli).
+
+## Temalar ve tipler
+17. **Tema slug'ı** oluşturulduktan sonra değiştirilemez: uygulama temaları slug ile çeviriyor (`src/i18n` `themes`, puzzle efektleri). Çevirisi olmayan yeni bir slug uygulamada başlığıyla görünür.
+18. **Tema silme** puzzle'ları silmez, sadece bağlantılarını (`puzzle_themes` cascade). **Birleştirme** bağlantıları hedef temaya taşır, iki tema da bağlıysa yüksek ağırlık kalır, sonra kaynak tema silinir.
+19. **Puzzle tipleri** enum olduğu için salt okunur. Not: `private.pick_puzzle` tipe bakmıyor; adım tipi sadece harita ikonunu ve uygulamaya giden `puzzle_type`'ı etkiliyor.
