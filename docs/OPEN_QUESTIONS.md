@@ -27,3 +27,9 @@
     Bu migration yazılmadı; panelde Chapter'lar ekranı sadece fiilen oynanan puzzle'ların rating dağılımını gösteriyor.
 11. **Chapter sırası** sadece oyuncu verisi olmayan section'da değiştirilebilir (tamamlanmış chapter k, oyuncunun `tile_order[k]` karesini açtığı için sıra değişirse açılmış kareler kayar). Tipler her zaman değiştirilebilir. Final her zaman son adımdır.
 12. **Rating dağılımı** (oyuncu, adım, puzzle) üçlüsü başına bir kez sayılır; süresi dolup aynı puzzle'la yeniden açılan denemeler çift sayılmaz.
+
+## Puzzle'lar
+13. **Lichess içe aktarma dosyası**: panel sadece açılmış `.csv` alır (en fazla 50 MB, sunucuda bellekte okunur). Tüm Lichess dosyası ~1 GB olduğu için önce bir parça kesilmeli (`zstd -dc … | head -n 200000 > parca.csv`). Milyonlarca satırlık tam içe aktarma için chess-gallery'deki `npm run import:lichess -- --target …` hâlâ doğru araç.
+14. **Rating filtresi** üst sınırın üstündeki puzzle'ları dışarıda bırakır (script'te son dilim üst sınırın üstüne açıktı). Limit, script'teki gibi 100'lük dilimlere round-robin dağıtılır. Kimlikler script'le aynı UUIDv5 kuralıyla üretilir; `(source, source_id)` ya da id'si zaten olan puzzle atlanır.
+15. **Oynanmış puzzle'ı düzenleme** serbest ama hamle değişikliği uyarı gösterir ve audit'e `puzzle.update_played_moves` olarak önceki hâliyle yazılır. İçe aktarılmış puzzle'ın `source_id`'si değiştirilemez (yeniden içe aktarmada tekrar eklenmesin diye). Silme sadece hiç denemesi ve ilerleme kaydı yoksa; aksi hâlde pasifleştirme.
+16. **Elle eklenen puzzle** `source='manual'`; kurulum hamlesi boş bırakılabilir (oyuncu `start_fen`'den başlar, şemada izinli).

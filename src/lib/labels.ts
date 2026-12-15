@@ -38,4 +38,4 @@ export const DECORATION_KIND_LABELS: Record<Enums["decoration_kind"], string> = 
   image: "Görsel",
 };
 
-export const PUZZLE_TYPES = Object.keys(PUZZLE_TYPE_LABELS) as Enums["puzzle_type"][];
+export const PUZZLE_TYPES = Object.keys(PUZZLE_TYPE_LABELS) as [Enums["puzzle_type"], ...Enums["puzzle_type"][]];
