@@ -18,3 +18,12 @@
 7. **Sıra değişikliği** aktif section'ların kilit sırasını ve (palette migration'ı yoksa) renklerini değiştirir; ekranda uyarı var.
 8. **Section silme** painting'i de siler (başka section kullanmıyorsa), Storage'daki tile ve süs dosyalarıyla birlikte; kalan section'ların sırası 1..n'e sıkıştırılır.
 9. **Yeni painting** `storage_path = pending/<id>`, `width = height = 1` yer tutucularıyla oluşur; görsel kesilince gerçek değerler yazılır (seed'deki yer tutucu mantığıyla aynı).
+
+## Chapter'lar
+10. **Adıma puzzle atama — öneri (karar: şimdilik yok, cevap 10 = c).** İstenirse ileride:
+    `chapters.puzzle_id uuid null unique references puzzles(id)`. Doluysa her oyuncu o adımda o puzzle'ı alır; boşsa ya da oyuncu
+    o puzzle'ı daha önce çözmüşse bugünkü gibi rating'e göre (`private.pick_puzzle`) seçilir. `pick_puzzle` adımlara atanmış
+    puzzle'ları dinamik havuzdan çıkarır; `private.assign_puzzle` değişir. Rating adaptifliği atanmış adımlarda kaybolur.
+    Bu migration yazılmadı; panelde Chapter'lar ekranı sadece fiilen oynanan puzzle'ların rating dağılımını gösteriyor.
+11. **Chapter sırası** sadece oyuncu verisi olmayan section'da değiştirilebilir (tamamlanmış chapter k, oyuncunun `tile_order[k]` karesini açtığı için sıra değişirse açılmış kareler kayar). Tipler her zaman değiştirilebilir. Final her zaman son adımdır.
+12. **Rating dağılımı** (oyuncu, adım, puzzle) üçlüsü başına bir kez sayılır; süresi dolup aynı puzzle'la yeniden açılan denemeler çift sayılmaz.

@@ -67,16 +67,22 @@ export function UrlSelect({
   label,
   options,
   allLabel = "Tümü",
+  fallback,
 }: {
   name: string;
   label: string;
   options: { value: string; label: string }[];
   allLabel?: string;
+  /** No "all" choice: this value is selected when the URL has none. */
+  fallback?: string;
 }) {
   const [value, set] = useUrlParam(name);
-  const items = [{ value: ALL, label: `${label}: ${allLabel}` }, ...options.map((o) => ({ value: o.value, label: `${label}: ${o.label}` }))];
+  const items = [
+    ...(fallback === undefined ? [{ value: ALL, label: `${label}: ${allLabel}` }] : []),
+    ...options.map((o) => ({ value: o.value, label: `${label}: ${o.label}` })),
+  ];
   return (
-    <Select items={items} value={value || ALL} onValueChange={(v) => set(v === ALL || v === null ? null : String(v))}>
+    <Select items={items} value={value || fallback || ALL} onValueChange={(v) => set(v === ALL || v === null ? null : String(v))}>
       <SelectTrigger className="min-w-40">
         <SelectValue />
       </SelectTrigger>
