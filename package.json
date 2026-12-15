@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "db:types": "supabase gen types typescript --remote=postgresql://postgres:postgres@127.0.0.1:55322/postgres --schema public > src/types/database.ts",
     "admin:bootstrap": "tsx scripts/admin-bootstrap.ts",
-    "check": "npm run lint && npm run typecheck && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run build",
+    "seed:players": "tsx scripts/seed-test-players.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

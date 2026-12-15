@@ -38,3 +38,10 @@
 17. **Tema slug'ı** oluşturulduktan sonra değiştirilemez: uygulama temaları slug ile çeviriyor (`src/i18n` `themes`, puzzle efektleri). Çevirisi olmayan yeni bir slug uygulamada başlığıyla görünür.
 18. **Tema silme** puzzle'ları silmez, sadece bağlantılarını (`puzzle_themes` cascade). **Birleştirme** bağlantıları hedef temaya taşır, iki tema da bağlıysa yüksek ağırlık kalır, sonra kaynak tema silinir.
 19. **Puzzle tipleri** enum olduğu için salt okunur. Not: `private.pick_puzzle` tipe bakmıyor; adım tipi sadece harita ikonunu ve uygulamaya giden `puzzle_type`'ı etkiliyor.
+
+## Başarımlar
+20. **Yerleşik başarımlar** (`painting_guessed`, `sharp_eye`, `full_collection`) silinemez; oyun onları slug ile veriyor. Uygulama başarım adlarını slug'a göre kendi çevirisinden gösterdiği için başlık/açıklama değişikliği şu an sadece veritabanında ve panelde görünür. Coin ödülü değişikliği sadece sonraki kazanımlara uygulanır.
+21. **Elle verme** oyuncuyu profil id'si ya da tam görünen adla (büyük/küçük harf duyarsız) bulur. Coin ödülü varsayılan olarak ödenir (kapatılabilir); ledger satırı `achievement` sebebiyle yazılır, coin migration'ı uygulanmışsa `note`/`created_by` da dolar. Geri alma coin'i geri almaz.
+
+## Test verisi
+22. Lokal stack'te ekranları denemek için `npm run seed:players -- --count 5 --puzzles 6`: anonim oyuncular oyunun kendi RPC'leriyle (onboarding, puzzle başlat/kaydet, tablo tahmini) oynar. Sadece 127.0.0.1/localhost URL'sinde çalışır. Lokal veritabanında bu yolla üretilmiş ~15 "Test Oyuncu" var.
