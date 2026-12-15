@@ -1,0 +1,180 @@
+"use client";
+
+import type { ColumnDef } from "@tanstack/react-table";
+import { CheckCircle2Icon, PencilIcon, Trash2Icon, XCircleIcon } from "lucide-react";
+import { useState } from "react";
+
+import { addAnswers, deleteAnswer, testGuess, updateAnswer } from "@/app/(panel)/sections/actions";
+import { ConfirmAction } from "@/components/confirm-action";
+import { DataTable } from "@/components/data-table/data-table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useAction } from "@/lib/use-action";
+import type { AdminTestGuessResult } from "@/types/proposals";
+
+type Answer = { id: string; answer: string; locale: string };
+
+export function AnswersPanel({
+  sectionId,
+  paintingId,
+  answers,
+  testEnabled,
+  testNotice,
+}: {
+  sectionId: string;
+  paintingId: string;
+  answers: Answer[];
+  testEnabled: boolean;
+  testNotice: React.ReactNode;
+}) {
+  const [locale, setLocale] = useState("en");
+  const [text, setText] = useState("");
+  const [editing, setEditing] = useState<Answer | null>(null);
+  const [guess, setGuess] = useState("");
+  const [result, setResult] = useState<AdminTestGuessResult | null>(null);
+  const { run, pending } = useAction();
+
+  const columns: ColumnDef<Answer>[] = [
+    { accessorKey: "locale", header: "Dil", cell: ({ row }) => <Badge variant="outline">{row.original.locale}</Badge>, size: 80 },
+    { accessorKey: "answer", header: "Kabul edilen cevap" },
+    {
+      id: "actions",
+      header: "",
+      enableSorting: false,
+      size: 100,
+      cell: ({ row }) => (
+        <div className="flex justify-end gap-1">
+          <Button size="icon-sm" variant="ghost" aria-label="Düzenle" onClick={() => setEditing(row.original)}>
+            <PencilIcon />
+          </Button>
+          <ConfirmAction
+            trigger={<Trash2Icon />}
+            triggerSize="icon-sm"
+            triggerVariant="ghost"
+            title="Cevap silinsin mi?"
+            description={row.original.answer}
+            confirmLabel="Sil"
+            action={() => deleteAnswer({ sectionId, id: row.original.id })}
+          />
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
+      <DataTable
+        columns={columns}
+        data={answers}
+        searchPlaceholder="Cevaplarda ara…"
+        emptyText="Kabul edilen cevap yok: kimse bu tabloyu tahmin edemez."
+        initialSorting={[{ id: "locale", desc: false }]}
+      />
+      <div className="flex flex-col gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Cevap ekle</CardTitle>
+            <CardDescription>
+              Her satır bir cevap. Eşleştirme büyük/küçük harf, aksan, noktalama ve baştaki artikelleri yok sayar, birkaç yazım hatasını kabul eder;
+              tr cevaplarda iyelik ekleri, en cevaplarda okunuş benzerliği de dikkate alınır.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(() => addAnswers({ sectionId, paintingId, locale, answers: text }), { onSuccess: () => setText("") });
+              }}
+            >
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="a-locale">Dil</FieldLabel>
+                  <Input id="a-locale" value={locale} onChange={(e) => setLocale(e.target.value)} placeholder="en" />
+                  <FieldDescription>en, tr, nl, fr…</FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="a-text">Cevaplar</FieldLabel>
+                  <Textarea id="a-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={"Girl with a Pearl Earring\nGirl with a Turban"} />
+                </Field>
+                <Button type="submit" disabled={pending || !text.trim()}>
+                  Ekle
+                </Button>
+              </FieldGroup>
+            </form>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Tahmin testi</CardTitle>
+            <CardDescription>Bir oyuncu bunu yazsa kabul edilir mi? (Oyunun kendi eşleştirmesi.)</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {testEnabled ? (
+              <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void run(() => testGuess({ paintingId, text: guess }), { refresh: false, onSuccess: (d) => setResult(d ?? null) });
+                }}
+              >
+                <Input value={guess} onChange={(e) => setGuess(e.target.value)} placeholder="inci küpeli kız" />
+                <Button type="submit" variant="outline" disabled={pending || !guess.trim()}>
+                  Dene
+                </Button>
+              </form>
+            ) : (
+              testNotice
+            )}
+            {result && (
+              <div className="flex items-center gap-2 text-sm">
+                {result.accepted ? <CheckCircle2Icon className="size-4 text-green-600" /> : <XCircleIcon className="size-4 text-destructive" />}
+                {result.accepted ? "Kabul edilir" : "Kabul edilmez"} · normalleşmiş: <code>{result.normalized}</code>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cevabı düzenle</DialogTitle>
+          </DialogHeader>
+          {editing && (
+            <form
+              id="answer-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(() => updateAnswer({ sectionId, ...editing }), { onSuccess: () => setEditing(null) });
+              }}
+            >
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="e-locale">Dil</FieldLabel>
+                  <Input id="e-locale" value={editing.locale} onChange={(e) => setEditing({ ...editing, locale: e.target.value })} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="e-answer">Cevap</FieldLabel>
+                  <Input id="e-answer" value={editing.answer} onChange={(e) => setEditing({ ...editing, answer: e.target.value })} />
+                </Field>
+              </FieldGroup>
+            </form>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)}>
+              Vazgeç
+            </Button>
+            <Button type="submit" form="answer-form" disabled={pending}>
+              Kaydet
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
