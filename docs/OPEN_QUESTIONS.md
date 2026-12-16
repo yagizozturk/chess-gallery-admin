@@ -45,3 +45,9 @@
 
 ## Test verisi
 22. Lokal stack'te ekranları denemek için `npm run seed:players -- --count 5 --puzzles 6`: anonim oyuncular oyunun kendi RPC'leriyle (onboarding, puzzle başlat/kaydet, tablo tahmini) oynar. Sadece 127.0.0.1/localhost URL'sinde çalışır. Lokal veritabanında bu yolla üretilmiş ~15 "Test Oyuncu" var.
+
+## Kullanıcılar
+23. **İlerleme sıfırlama** (tüm harita ya da tek section) `player_progress`, `player_section_state` ve açık (`started`) denemeleri siler. Coin, rating, seri, başarımlar, biten denemeler ve tahmin geçmişi kalır. Tam koleksiyon bonusu (section başına bir kez) yeniden ödenmez; `pick_puzzle` daha önce çözülmüş puzzle'ları yine vermez.
+24. **Engelleme**: migration olmadan sadece Supabase Auth ban'ı (100 yıl) uygulanır; oturumu açık cihaz, access token süresi dolana kadar (varsayılan 1 saat) RPC çağırabilir. `20261216100300_player_ban.sql` uygulanınca `profiles.banned_at` da yazılır ve RPC'ler/sıralama engelliyi dışlar. Admin engellenemez, kimse kendini engelleyemez.
+25. **Admin yapma** sadece e-postalı (anonim olmayan) hesaplara; GoTrue `app_metadata`'yı birleştirdiği için yetki kaldırma `role: null` yazar. Kendi yetkini kaldıramazsın.
+26. **Coin düzeltmesi** migration olmadan kapalı (sebep ve yapan kişi ledger'da tutulamıyor). Pozitif ya da negatif; bakiye eksiye düşemez.

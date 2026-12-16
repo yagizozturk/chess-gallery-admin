@@ -2,7 +2,7 @@ import { DatabaseZapIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { PROPOSAL_FILES, type Features } from "@/lib/features";
+import { PROPOSAL_FILES, type Features } from "@/lib/feature-files";
 
 /** Shown where a feature waits for a migration from supabase-proposals/. */
 export function FeatureNotice({ feature, children }: { feature: keyof Features; children?: React.ReactNode }) {
