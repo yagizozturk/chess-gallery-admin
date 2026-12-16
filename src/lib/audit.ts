@@ -139,3 +139,62 @@ async function listAuditFromStorage(q: AuditQuery): Promise<AuditPage> {
     source: "storage",
   };
 }
+
+const IMPORTED_MARKER = "imported.json";
+
+async function storagePaths(): Promise<string[]> {
+  const storage = adminDb().storage.from(AUDIT_BUCKET);
+  const { data: months, error } = await storage.list("", { limit: 1000 });
+  if (error) return [];
+  const paths: string[] = [];
+  for (const month of months ?? []) {
+    if (month.id !== null) continue;
+    const { data: files } = await storage.list(month.name, { limit: 10000 });
+    for (const file of files ?? []) paths.push(`${month.name}/${file.name}`);
+  }
+  return paths.sort();
+}
+
+async function importedPaths(): Promise<Set<string>> {
+  const { data } = await adminDb().storage.from(AUDIT_BUCKET).download(IMPORTED_MARKER);
+  if (!data) return new Set();
+  try {
+    return new Set(JSON.parse(await data.text()) as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+/** Entries written to Storage before the audit table existed and not yet copied into it. */
+export async function pendingStorageAudit(): Promise<number> {
+  if (!(await getFeatures()).auditTable) return 0;
+  const [paths, done] = await Promise.all([storagePaths(), importedPaths()]);
+  return paths.filter((p) => !done.has(p)).length;
+}
+
+/** Copies the Storage entries into admin_audit_log (keeping their time); the files stay, a marker lists what was copied. */
+export async function importStorageAudit(): Promise<number> {
+  const storage = adminDb().storage.from(AUDIT_BUCKET);
+  const [paths, done] = await Promise.all([storagePaths(), importedPaths()]);
+  const todo = paths.filter((p) => !done.has(p));
+  const rows: Omit<AdminAuditLogRow, "id">[] = [];
+  for (const path of todo) {
+    const { data } = await storage.download(path);
+    if (!data) continue;
+    try {
+      const { id: _id, ...row } = JSON.parse(await data.text()) as AdminAuditLogRow;
+      void _id;
+      rows.push(row);
+    } catch {
+      // Unreadable file: skipped, stays in Storage.
+    }
+  }
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await adminDbUntyped().from("admin_audit_log").insert(rows.slice(i, i + 500));
+    if (error) throw error;
+  }
+  const marker = JSON.stringify([...done, ...todo]);
+  const { error } = await storage.upload(IMPORTED_MARKER, marker, { contentType: "application/json", upsert: true });
+  if (error) throw error;
+  return rows.length;
+}
