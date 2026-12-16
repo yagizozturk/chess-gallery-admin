@@ -24,7 +24,8 @@ export function LoginForm({ next }: { next?: string }) {
   const onSubmit = form.handleSubmit((values) =>
     startTransition(async () => {
       const result = await signIn({ ...values, next });
-      if (result?.error) toast.error(result.error);
+      if (result.error) toast.error(result.error);
+      else window.location.assign(result.next ?? "/");
     }),
   );
 

@@ -12,7 +12,7 @@ const LoginSchema = z.object({
   next: z.string().optional(),
 });
 
-export type LoginState = { error?: string };
+export type LoginState = { error?: string; next?: string };
 
 export async function signIn(input: z.input<typeof LoginSchema>): Promise<LoginState> {
   const parsed = LoginSchema.safeParse(input);
@@ -30,8 +30,9 @@ export async function signIn(input: z.input<typeof LoginSchema>): Promise<LoginS
     return { error: "Bu hesap admin değil. Panele sadece admin rolündeki kullanıcılar girebilir." };
   }
 
+  // The browser does a full page load to this path, so the proxy sees the new session cookie on the first request.
   const next = parsed.data.next;
-  redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  return { next: next && next.startsWith("/") && !next.startsWith("//") ? next : "/" };
 }
 
 export async function signOut(): Promise<void> {
