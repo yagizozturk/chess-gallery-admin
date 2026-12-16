@@ -12,7 +12,7 @@ import { PUZZLE_TYPE_LABELS, PUZZLE_TYPES } from "@/lib/labels";
 import { listPuzzles, listSources, listThemes, PUZZLE_SORTS } from "@/lib/puzzles/queries";
 import { int, pageOf, sortOf, str } from "@/lib/search-params";
 
-export const metadata: Metadata = { title: "Puzzle'lar" };
+export const metadata: Metadata = { title: "Puzzles" };
 
 const PAGE_SIZE = 50;
 const FILTERS = ["q", "rmin", "rmax", "type", "theme", "active", "source"];
@@ -44,15 +44,15 @@ export default async function PuzzlesPage({ searchParams }: PageProps<"/puzzles"
   return (
     <>
       <PageHeader
-        title="Puzzle'lar"
-        description={`${fmtNumber(total)} puzzle. Oyun her adımda oyuncunun rating'ine yakın (±150, gerekirse genişleyen pencere), çözmediği aktif bir puzzle seçer; tip seçimi etkilemez, pasif puzzle seçilmez.`}
+        title="Puzzles"
+        description={`${fmtNumber(total)} puzzles. For each chapter the game picks an active puzzle the player hasn't solved, close to their rating (±150, widening if needed); type doesn't affect the pick, inactive puzzles are never picked.`}
         actions={
           <>
             <Button variant="outline" render={<Link href="/puzzles/import" />}>
               <UploadIcon /> Lichess CSV
             </Button>
             <Button render={<Link href="/puzzles/new" />}>
-              <PlusIcon /> Yeni puzzle
+              <PlusIcon /> New puzzle
             </Button>
           </>
         }
@@ -62,23 +62,23 @@ export default async function PuzzlesPage({ searchParams }: PageProps<"/puzzles"
         server={{ page, pageSize: PAGE_SIZE, total, sort: sort.raw }}
         toolbar={
           <>
-            <UrlSearch placeholder="Lichess id ya da puzzle UUID…" />
+            <UrlSearch placeholder="Lichess id or puzzle UUID…" />
             <UrlNumberRange minName="rmin" maxName="rmax" label="Rating" />
-            <UrlSelect name="type" label="Tip" options={PUZZLE_TYPES.map((t) => ({ value: t, label: PUZZLE_TYPE_LABELS[t] }))} />
+            <UrlSelect name="type" label="Type" options={PUZZLE_TYPES.map((t) => ({ value: t, label: PUZZLE_TYPE_LABELS[t] }))} />
             <UrlSelect
               name="theme"
-              label="Tema"
+              label="Theme"
               options={themes.map((t) => ({ value: t.slug, label: `${t.title} · ${t.category}` }))}
             />
             <UrlSelect
               name="active"
-              label="Durum"
+              label="Status"
               options={[
-                { value: "yes", label: "Aktif" },
-                { value: "no", label: "Pasif" },
+                { value: "yes", label: "Active" },
+                { value: "no", label: "Inactive" },
               ]}
             />
-            <UrlSelect name="source" label="Kaynak" options={sources.map((s) => ({ value: s, label: s }))} />
+            <UrlSelect name="source" label="Source" options={sources.map((s) => ({ value: s, label: s }))} />
             <ClearFilters names={FILTERS} />
           </>
         }

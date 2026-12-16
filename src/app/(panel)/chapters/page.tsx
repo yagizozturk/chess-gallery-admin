@@ -15,7 +15,7 @@ import { fmtNumber } from "@/lib/format";
 import { hasPlayerData, listSections, sectionPlayerData } from "@/lib/sections/queries";
 import { str } from "@/lib/search-params";
 
-export const metadata: Metadata = { title: "Chapter'lar" };
+export const metadata: Metadata = { title: "Chapters" };
 
 export default async function ChaptersPage({ searchParams }: PageProps<"/chapters">) {
   await requireAdmin();
@@ -23,8 +23,8 @@ export default async function ChaptersPage({ searchParams }: PageProps<"/chapter
   if (!sections.length) {
     return (
       <>
-        <PageHeader title="Chapter'lar" />
-        <EmptyState title="Section yok" description="Önce bir section oluştur." />
+        <PageHeader title="Chapters" />
+        <EmptyState title="No sections" description="Create a section first." />
       </>
     );
   }
@@ -36,26 +36,26 @@ export default async function ChaptersPage({ searchParams }: PageProps<"/chapter
   return (
     <>
       <PageHeader
-        title="Chapter'lar"
-        description="Bir section'ın adımları: haritadaki her adım bir kare ve bir puzzle."
+        title="Chapters"
+        description="A section's steps: each step on the map is one tile and one puzzle."
         actions={
           <UrlSelect
             name="section"
             label="Section"
             fallback={section.id}
-            options={sections.map((s) => ({ value: s.id, label: `${s.order_index}. ${s.title}${s.is_active ? "" : " (pasif)"}` }))}
+            options={sections.map((s) => ({ value: s.id, label: `${s.order_index}. ${s.title}${s.is_active ? "" : " (inactive)"}` }))}
           />
         }
       />
 
       <Alert>
         <InfoIcon />
-        <AlertTitle>Adımlara puzzle atanmıyor</AlertTitle>
+        <AlertTitle>Puzzles are not assigned to steps</AlertTitle>
         <AlertDescription>
-          Oyun her oyuncuya, adıma girdiği anda rating&apos;ine yakın (±150, gerekirse genişleyen pencere) ve daha önce çözmediği bir puzzle seçiyor.
-          Aşağıdaki rating dağılımı fiilen oynanan puzzle&apos;lardan hesaplanır. Adım tipi sadece haritadaki ikonu belirler.{" "}
+          When a player enters a step, the game picks a puzzle near their rating (±150, widening if needed) that they have not solved before.
+          The rating distribution below is computed from puzzles actually played. The step type only sets the map icon.{" "}
           <Link className="underline" href={`/sections/${section.id}`}>
-            Section ayrıntısı
+            Section details
           </Link>
         </AlertDescription>
       </Alert>
@@ -63,27 +63,27 @@ export default async function ChaptersPage({ searchParams }: PageProps<"/chapter
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Oynanan puzzle&apos;ların rating dağılımı</CardTitle>
-            <CardDescription>{fmtNumber(totalPlayed)} oyuncu-puzzle ataması · 100 puanlık aralıklar</CardDescription>
+            <CardTitle>Rating distribution of played puzzles</CardTitle>
+            <CardDescription>{fmtNumber(totalPlayed)} player-puzzle assignments · 100-point buckets</CardDescription>
           </CardHeader>
           <CardContent>
             {histogram.length ? (
               <BarSeries data={histogram} xKey="bucket" yKey="count" label="Puzzle" />
             ) : (
-              <EmptyState title="Henüz oynanmadı" description="Bu section'da puzzle denemesi yok." />
+              <EmptyState title="Not played yet" description="No puzzle attempts in this section." />
             )}
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Adıma göre ortalama puzzle rating</CardTitle>
-            <CardDescription>Zorluk eğrisi: adım numarasına göre (oynanmamış adımlar 0)</CardDescription>
+            <CardTitle>Average puzzle rating by step</CardTitle>
+            <CardDescription>Difficulty curve by step number (unplayed steps are 0)</CardDescription>
           </CardHeader>
           <CardContent>
             {totalPlayed ? (
-              <BarSeries data={perStep} xKey="step" yKey="avg" label="Ort. rating" />
+              <BarSeries data={perStep} xKey="step" yKey="avg" label="Avg. rating" />
             ) : (
-              <EmptyState title="Henüz oynanmadı" />
+              <EmptyState title="Not played yet" />
             )}
           </CardContent>
         </Card>

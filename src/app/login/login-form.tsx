@@ -13,8 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 
 const Schema = z.object({
-  email: z.email("Geçerli bir e-posta gir"),
-  password: z.string().min(1, "Şifre gerekli"),
+  email: z.email("Enter a valid email"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export function LoginForm({ next }: { next?: string }) {
@@ -37,7 +37,7 @@ export function LoginForm({ next }: { next?: string }) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="email">E-posta</FieldLabel>
+              <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input {...field} id="email" type="email" autoComplete="email" aria-invalid={fieldState.invalid} />
               {fieldState.error && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -48,7 +48,7 @@ export function LoginForm({ next }: { next?: string }) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="password">Şifre</FieldLabel>
+              <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input {...field} id="password" type="password" autoComplete="current-password" aria-invalid={fieldState.invalid} />
               {fieldState.error && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -56,7 +56,7 @@ export function LoginForm({ next }: { next?: string }) {
         />
         <Button type="submit" disabled={pending} className="w-full">
           {pending && <Spinner />}
-          Giriş yap
+          Sign in
         </Button>
       </FieldGroup>
     </form>

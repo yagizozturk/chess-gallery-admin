@@ -32,23 +32,23 @@ export function parseSequence(startFen: string, setupMove: string | null | undef
   try {
     game = new Chess(startFen.trim());
   } catch (e) {
-    return { ok: false, error: `Geçersiz FEN: ${e instanceof Error ? e.message : String(e)}` };
+    return { ok: false, error: `Invalid FEN: ${e instanceof Error ? e.message : String(e)}` };
   }
   const list = splitMoves(moves);
-  if (!list.length) return { ok: false, error: "En az bir çözüm hamlesi gerekli." };
+  if (!list.length) return { ok: false, error: "At least one solution move is required." };
   const setup = setupMove?.trim() || null;
   const all = [...(setup ? [{ uci: setup, role: "setup" as const }] : []), ...list.map((uci, i) => ({ uci, role: i % 2 === 0 ? ("player" as const) : ("reply" as const) }))];
 
   const plies: Ply[] = [];
   let playerColor: "w" | "b" = game.turn();
   for (const { uci, role } of all) {
-    if (!UCI.test(uci)) return { ok: false, error: `UCI değil: ${uci}` };
+    if (!UCI.test(uci)) return { ok: false, error: `Not UCI: ${uci}` };
     if (role === "player" && plies.filter((p) => p.role === "player").length === 0) playerColor = game.turn();
     try {
       const move = game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
       plies.push({ uci, san: move.san, role, fenAfter: game.fen(), from: move.from, to: move.to });
     } catch {
-      return { ok: false, error: `Kuralsız hamle: ${uci} (${role === "setup" ? "kurulum hamlesi" : `${plies.length + 1}. yarım hamle`})` };
+      return { ok: false, error: `Illegal move: ${uci} (${role === "setup" ? "setup move" : `half-move ${plies.length + 1}`})` };
     }
   }
   return { ok: true, startFen: startFen.trim(), plies, playerColor, playerMoves: Math.ceil(list.length / 2) };

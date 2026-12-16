@@ -16,39 +16,39 @@ import {
 export type NavItem = { title: string; url: string; icon: LucideIcon; items?: { title: string; url: string }[] };
 
 export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
-  { label: "Genel", items: [{ title: "Dashboard", url: "/", icon: LayoutDashboardIcon }] },
+  { label: "General", items: [{ title: "Dashboard", url: "/", icon: LayoutDashboardIcon }] },
   {
-    label: "İçerik",
+    label: "Content",
     items: [
-      { title: "Section'lar", url: "/sections", icon: FrameIcon },
-      { title: "Chapter'lar", url: "/chapters", icon: ListOrderedIcon },
+      { title: "Sections", url: "/sections", icon: FrameIcon },
+      { title: "Chapters", url: "/chapters", icon: ListOrderedIcon },
       {
-        title: "Puzzle'lar",
+        title: "Puzzles",
         url: "/puzzles",
         icon: PuzzleIcon,
         items: [
-          { title: "Liste", url: "/puzzles" },
-          { title: "Yeni puzzle", url: "/puzzles/new" },
-          { title: "Lichess içe aktar", url: "/puzzles/import" },
+          { title: "List", url: "/puzzles" },
+          { title: "New puzzle", url: "/puzzles/new" },
+          { title: "Lichess import", url: "/puzzles/import" },
         ],
       },
-      { title: "Temalar ve tipler", url: "/themes", icon: TagsIcon },
-      { title: "Başarımlar", url: "/achievements", icon: AwardIcon },
+      { title: "Themes & types", url: "/themes", icon: TagsIcon },
+      { title: "Achievements", url: "/achievements", icon: AwardIcon },
     ],
   },
   {
-    label: "Oyuncular",
+    label: "Players",
     items: [
-      { title: "Kullanıcılar", url: "/users", icon: UsersIcon },
-      { title: "Sıralama", url: "/leaderboard", icon: TrophyIcon },
+      { title: "Users", url: "/users", icon: UsersIcon },
+      { title: "Leaderboard", url: "/leaderboard", icon: TrophyIcon },
     ],
   },
   {
-    label: "Sistem",
+    label: "System",
     items: [
-      { title: "Oyun ayarları", url: "/settings", icon: SlidersHorizontalIcon },
+      { title: "Game settings", url: "/settings", icon: SlidersHorizontalIcon },
       { title: "Audit log", url: "/audit", icon: ScrollTextIcon },
-      { title: "Önerilen migration'lar", url: "/migrations", icon: BookOpenIcon },
+      { title: "Proposed migrations", url: "/migrations", icon: BookOpenIcon },
     ],
   },
 ];

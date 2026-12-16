@@ -11,12 +11,12 @@ const optionalText = (max: number) =>
     .nullable();
 
 export const PaintingFields = z.object({
-  title: z.string().trim().min(1, "Başlık gerekli").max(200),
-  artist: z.string().trim().min(1, "Sanatçı gerekli").max(200),
+  title: z.string().trim().min(1, "Title is required").max(200),
+  artist: z.string().trim().min(1, "Artist is required").max(200),
   year: optionalText(50),
   museum: optionalText(200),
-  license: z.string().trim().min(1, "Lisans gerekli").max(200),
-  source_url: optionalText(500).refine((v) => v === null || /^https?:\/\//.test(v), "http(s) ile başlamalı"),
+  license: z.string().trim().min(1, "License is required").max(200),
+  source_url: optionalText(500).refine((v) => v === null || /^https?:\/\//.test(v), "Must start with http(s)"),
 });
 
 export const PALETTE_NAMES = SECTION_PALETTES.map((p) => p.name) as [string, ...string[]];

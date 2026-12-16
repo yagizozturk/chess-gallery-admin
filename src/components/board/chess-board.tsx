@@ -23,13 +23,13 @@ export function ChessBoard({
   try {
     board = new Chess(fen).board();
   } catch {
-    return <div className={cn("flex aspect-square items-center justify-center rounded-md border text-sm text-destructive", className)}>Geçersiz FEN</div>;
+    return <div className={cn("flex aspect-square items-center justify-center rounded-md border text-sm text-destructive", className)}>Invalid FEN</div>;
   }
   const ranks = orientation === "w" ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
   const files = orientation === "w" ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
 
   return (
-    <div className={cn("grid aspect-square grid-cols-8 overflow-hidden rounded-md border select-none", className)} role="img" aria-label={`Tahta: ${fen}`}>
+    <div className={cn("grid aspect-square grid-cols-8 overflow-hidden rounded-md border select-none", className)} role="img" aria-label={`Board: ${fen}`}>
       {ranks.map((r) =>
         files.map((f) => {
           const square = `${FILES[f]}${8 - r}`;

@@ -19,7 +19,7 @@ export function AchievementsTable({ rows }: { rows: AchievementListRow[] }) {
   const columns: ColumnDef<AchievementListRow>[] = [
     {
       accessorKey: "title",
-      header: "Başarım",
+      header: "Achievement",
       cell: ({ row }) => (
         <div className="flex flex-col">
           <span className="font-medium">{row.original.title}</span>
@@ -29,18 +29,18 @@ export function AchievementsTable({ rows }: { rows: AchievementListRow[] }) {
     },
     {
       accessorKey: "description",
-      header: "Açıklama",
+      header: "Description",
       enableSorting: false,
       cell: ({ row }) => <span className="text-sm text-muted-foreground">{row.original.description ?? "—"}</span>,
     },
-    { accessorKey: "coin_reward", header: "Coin", cell: ({ row }) => <span className="tabular-nums">{fmtNumber(row.original.coin_reward)}</span> },
-    { accessorKey: "earners", header: "Kazanan", cell: ({ row }) => <span className="tabular-nums">{fmtNumber(row.original.earners)}</span> },
+    { accessorKey: "coin_reward", header: "Coins", cell: ({ row }) => <span className="tabular-nums">{fmtNumber(row.original.coin_reward)}</span> },
+    { accessorKey: "earners", header: "Earners", cell: ({ row }) => <span className="tabular-nums">{fmtNumber(row.original.earners)}</span> },
     {
       id: "rule",
-      header: "Kural",
+      header: "Rule",
       enableSorting: false,
       cell: ({ row }) =>
-        row.original.rule ? <Badge variant="secondary">Oyun veriyor</Badge> : <Badge variant="outline">Kural yok (sadece elle)</Badge>,
+        row.original.rule ? <Badge variant="secondary">Granted by game</Badge> : <Badge variant="outline">No rule (manual only)</Badge>,
     },
   ];
   return (
@@ -48,11 +48,11 @@ export function AchievementsTable({ rows }: { rows: AchievementListRow[] }) {
       <DataTable
         columns={columns}
         data={rows}
-        searchPlaceholder="Başarım ara…"
+        searchPlaceholder="Search achievements…"
         onRowClick={(r) => router.push(`/achievements/${r.id}`)}
         toolbar={
           <Button className="ml-auto" size="sm" onClick={() => setCreating(true)}>
-            <PlusIcon /> Yeni başarım
+            <PlusIcon /> New achievement
           </Button>
         }
       />

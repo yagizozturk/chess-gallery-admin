@@ -2,7 +2,7 @@
  * LOCAL ONLY. Creates anonymous test players that play through the game's own RPCs, so the Users, Leaderboard
  * and Dashboard screens have data to show.
  *
- *   npm run seed:players -- [--count 5] [--puzzles 6] [--name "Test Oyuncu"]
+ *   npm run seed:players -- [--count 5] [--puzzles 6] [--name "Test Player"]
  *
  * Each player signs in anonymously, completes onboarding with a random start level, then plays up to --puzzles
  * chapters on the map (start_puzzle_attempt → record_puzzle_move → save_puzzle_attempt; ~80% solved), and makes a
@@ -14,7 +14,7 @@ import { parseArgs } from "node:util";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const { values: args } = parseArgs({
-  options: { count: { type: "string", default: "5" }, puzzles: { type: "string", default: "6" }, name: { type: "string", default: "Test Oyuncu" } },
+  options: { count: { type: "string", default: "5" }, puzzles: { type: "string", default: "6" }, name: { type: "string", default: "Test Player" } },
   strict: true,
 });
 

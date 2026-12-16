@@ -26,7 +26,7 @@ function Row({ c, index, last, canDrag, onType }: { c: Item; index: number; last
     <TableRow ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={isDragging ? "relative z-10 bg-muted" : undefined}>
       <TableCell className="w-8">
         {canDrag && (
-          <button type="button" className="cursor-grab touch-none text-muted-foreground" aria-label="Sürükle" {...attributes} {...listeners}>
+          <button type="button" className="cursor-grab touch-none text-muted-foreground" aria-label="Drag" {...attributes} {...listeners}>
             <GripVerticalIcon className="size-4" />
           </button>
         )}
@@ -56,7 +56,7 @@ function Row({ c, index, last, canDrag, onType }: { c: Item; index: number; last
       <TableCell className="text-right tabular-nums">{fmtNumber(c.assigned)}</TableCell>
       <TableCell className="text-right tabular-nums">{fmtNumber(c.attempts)}</TableCell>
       <TableCell className="text-right tabular-nums">
-        {fmtNumber(c.completed)} {rate !== null && <span className="text-muted-foreground">(%{rate})</span>}
+        {fmtNumber(c.completed)} {rate !== null && <span className="text-muted-foreground">({rate}%)</span>}
       </TableCell>
       <TableCell className="text-right tabular-nums">
         {c.minRating !== null ? `${c.minRating}–${c.maxRating}` : "—"}
@@ -87,15 +87,15 @@ export function ChapterEditor({ sectionId, chapters, canReorder }: { sectionId: 
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <Button disabled={!dirty || pending} onClick={() => run(() => saveChapters({ sectionId, chapters: items.map((c) => ({ id: c.id, type: c.type })) }))}>
-          Kaydet
+          Save
         </Button>
         <Button variant="ghost" disabled={!dirty || pending} onClick={() => setItems(chapters)}>
-          Geri al
+          Undo
         </Button>
         <span className="text-sm text-muted-foreground">
           {canReorder
-            ? "Adımları sürükleyerek sırala. Son adım her zaman final olur."
-            : "Oyuncu verisi olduğu için sıra kilitli; sadece tipler (haritadaki ikon) değiştirilebilir."}
+            ? "Drag steps to reorder. The last step is always the final."
+            : "The order is locked because there is player data; only types (the map icon) can change."}
         </span>
       </div>
       <div className="overflow-x-auto rounded-lg border">
@@ -104,14 +104,14 @@ export function ChapterEditor({ sectionId, chapters, canReorder }: { sectionId: 
             <TableHeader>
               <TableRow>
                 <TableHead />
-                <TableHead>Adım</TableHead>
-                <TableHead>Tip (ikon)</TableHead>
-                <TableHead className="text-right">Oynanan puzzle</TableHead>
-                <TableHead className="text-right">Biten deneme</TableHead>
-                <TableHead className="text-right">Çözülen</TableHead>
-                <TableHead className="text-right">Puzzle rating aralığı</TableHead>
-                <TableHead className="text-right">Ort. puzzle rating</TableHead>
-                <TableHead className="text-right">Ort. oyuncu rating</TableHead>
+                <TableHead>Step</TableHead>
+                <TableHead>Type (icon)</TableHead>
+                <TableHead className="text-right">Puzzles played</TableHead>
+                <TableHead className="text-right">Finished attempts</TableHead>
+                <TableHead className="text-right">Solved</TableHead>
+                <TableHead className="text-right">Puzzle rating range</TableHead>
+                <TableHead className="text-right">Avg. puzzle rating</TableHead>
+                <TableHead className="text-right">Avg. player rating</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

@@ -74,11 +74,11 @@ function playUci(game: Chess, uci: string): boolean {
 }
 
 const REASONS = {
-  short: "kurulum hamlesi + en az bir çözüm hamlesi gerekli",
-  uci: "hamleler UCI değil",
-  rating: "rating 100–3500 dışında",
-  fen: "geçersiz FEN",
-  illegal: "kuralsız hamle",
+  short: "needs a setup move + at least one solution move",
+  uci: "moves are not UCI",
+  rating: "rating outside 100–3500",
+  fen: "invalid FEN",
+  illegal: "illegal move",
 };
 
 /** Lichess row → move sequence (FEN → start_fen, first move → setup_move, rest → moves), or why it cannot be used. */

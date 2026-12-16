@@ -3,7 +3,7 @@ import { InboxIcon, TriangleAlertIcon } from "lucide-react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 
 export function EmptyState({
-  title = "Kayıt yok",
+  title = "No records",
   description,
   children,
 }: {
@@ -32,7 +32,7 @@ export function ErrorState({ message, children }: { message: string; children?: 
         <EmptyMedia variant="icon">
           <TriangleAlertIcon className="text-destructive" />
         </EmptyMedia>
-        <EmptyTitle>Bir şeyler ters gitti</EmptyTitle>
+        <EmptyTitle>Something went wrong</EmptyTitle>
         <EmptyDescription className="break-words">{message}</EmptyDescription>
       </EmptyHeader>
       {children}

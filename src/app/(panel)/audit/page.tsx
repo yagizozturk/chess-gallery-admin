@@ -17,10 +17,10 @@ const ACTION_GROUPS = [
   { value: "section", label: "Section" },
   { value: "chapter", label: "Chapter" },
   { value: "puzzle", label: "Puzzle" },
-  { value: "theme", label: "Tema" },
-  { value: "achievement", label: "Başarım" },
-  { value: "user", label: "Kullanıcı" },
-  { value: "settings", label: "Ayarlar" },
+  { value: "theme", label: "Theme" },
+  { value: "achievement", label: "Achievement" },
+  { value: "user", label: "User" },
+  { value: "settings", label: "Settings" },
 ];
 const TARGET_TYPES = ["section", "puzzle", "theme", "achievement", "user", "game_setting"];
 
@@ -42,12 +42,12 @@ export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
     <>
       <PageHeader
         title="Audit log"
-        description={`${fmtNumber(total)} kayıt. Silme, coin düzeltme, yetki, engelleme, sıfırlama, içe aktarma ve diğer yazmalar; satıra tıklayınca önceki/sonraki değerler.`}
+        description={`${fmtNumber(total)} entries. Deletes, coin adjustments, permissions, bans, resets, imports and other writes; click a row to see before/after values.`}
       />
       {pendingImport > 0 && <ImportStorageAudit pending={pendingImport} />}
       {source === "storage" && (
         <FeatureNotice feature="auditTable">
-          Şimdilik kayıtlar Storage&apos;daki <code className="font-mono text-xs">admin-audit</code> bucket&apos;ında JSON dosyası olarak tutuluyor; filtreleme son 2000 kayıt üzerinde.
+          For now, entries are stored as JSON files in the <code className="font-mono text-xs">admin-audit</code> Storage bucket; filtering covers the latest 2000 entries.
         </FeatureNotice>
       )}
       <AuditTable
@@ -55,10 +55,10 @@ export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
         server={{ page, pageSize: PAGE_SIZE, total }}
         toolbar={
           <>
-            <UrlSearch name="target" placeholder="Hedef id (tam)…" />
-            <UrlSearch name="actor" placeholder="Admin e-postası…" />
-            <UrlSelect name="action" label="İşlem" options={ACTION_GROUPS} />
-            <UrlSelect name="type" label="Hedef tipi" options={TARGET_TYPES.map((t) => ({ value: t, label: t }))} />
+            <UrlSearch name="target" placeholder="Target id (exact)…" />
+            <UrlSearch name="actor" placeholder="Admin email…" />
+            <UrlSelect name="action" label="Action" options={ACTION_GROUPS} />
+            <UrlSelect name="type" label="Target type" options={TARGET_TYPES.map((t) => ({ value: t, label: t }))} />
             <ClearFilters names={["target", "actor", "action", "type"]} />
           </>
         }

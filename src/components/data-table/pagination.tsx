@@ -18,21 +18,21 @@ export function DataTablePagination({
 }) {
   return (
     <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-      <span>Toplam {fmtNumber(total)} kayıt</span>
+      <span>{fmtNumber(total)} records total</span>
       <div className="flex items-center gap-1">
         <span className="mr-2">
-          Sayfa {page + 1} / {pageCount}
+          Page {page + 1} of {pageCount}
         </span>
-        <Button variant="outline" size="icon-sm" aria-label="İlk sayfa" disabled={page <= 0} onClick={() => onPage(0)}>
+        <Button variant="outline" size="icon-sm" aria-label="First page" disabled={page <= 0} onClick={() => onPage(0)}>
           <ChevronsLeftIcon />
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label="Önceki sayfa" disabled={page <= 0} onClick={() => onPage(page - 1)}>
+        <Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={page <= 0} onClick={() => onPage(page - 1)}>
           <ChevronLeftIcon />
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label="Sonraki sayfa" disabled={page >= pageCount - 1} onClick={() => onPage(page + 1)}>
+        <Button variant="outline" size="icon-sm" aria-label="Next page" disabled={page >= pageCount - 1} onClick={() => onPage(page + 1)}>
           <ChevronRightIcon />
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label="Son sayfa" disabled={page >= pageCount - 1} onClick={() => onPage(pageCount - 1)}>
+        <Button variant="outline" size="icon-sm" aria-label="Last page" disabled={page >= pageCount - 1} onClick={() => onPage(pageCount - 1)}>
           <ChevronsRightIcon />
         </Button>
       </div>

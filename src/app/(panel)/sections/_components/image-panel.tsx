@@ -44,10 +44,10 @@ export function ImagePanel({
     <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
       <Card>
         <CardHeader>
-          <CardTitle>Tablo görseli yükle</CardTitle>
+          <CardTitle>Upload painting image</CardTitle>
           <CardDescription>
-            Yüklenince mevcut kesme akışı çalışır (scripts/lib/slice.ts ile aynı): uzun kenar küçültülür, {rows}×{cols} tile&apos;a kesilir,
-            tiles/{"{section}"}/v{tileVersion + 1}/ altına yüklenir, eski versiyon silinir. Cihazlar yeni yolu görür.
+            On upload the existing slicing pipeline runs (same as scripts/lib/slice.ts): the long side is downscaled, the image is cut into {rows}×{cols} tiles,
+            uploaded under tiles/{"{section}"}/v{tileVersion + 1}/ and the old version is deleted. Devices pick up the new path.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -70,7 +70,7 @@ export function ImagePanel({
           >
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="painting-file">Görsel</FieldLabel>
+                <FieldLabel htmlFor="painting-file">Image</FieldLabel>
                 <Input
                   ref={fileRef}
                   id="painting-file"
@@ -81,22 +81,22 @@ export function ImagePanel({
                     setPreview(f ? URL.createObjectURL(f) : null);
                   }}
                 />
-                <FieldDescription>En fazla 50 MB. Orijinal dosya saklanmaz.</FieldDescription>
+                <FieldDescription>Up to 50 MB. The original file is not kept.</FieldDescription>
               </Field>
-              {preview && <img src={preview} alt="Seçilen görsel" className="max-h-48 w-full rounded-md object-contain" />}
+              {preview && <img src={preview} alt="Selected image" className="max-h-48 w-full rounded-md object-contain" />}
               <div className="grid grid-cols-2 gap-3">
                 <Field>
-                  <FieldLabel htmlFor="max-side">Uzun kenar (px)</FieldLabel>
+                  <FieldLabel htmlFor="max-side">Long side (px)</FieldLabel>
                   <Input id="max-side" inputMode="numeric" value={maxSide} onChange={(e) => setMaxSide(e.target.value)} />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="quality">WebP kalitesi</FieldLabel>
+                  <FieldLabel htmlFor="quality">WebP quality</FieldLabel>
                   <Input id="quality" inputMode="numeric" value={quality} onChange={(e) => setQuality(e.target.value)} />
                 </Field>
               </div>
               <Button type="submit" disabled={pending}>
                 {pending ? <Spinner /> : <UploadIcon />}
-                {pending ? "Kesiliyor…" : "Yükle ve kes"}
+                {pending ? "Slicing…" : "Upload and slice"}
               </Button>
             </FieldGroup>
           </form>
@@ -105,20 +105,20 @@ export function ImagePanel({
 
       <Card>
         <CardHeader>
-          <CardTitle>Tile önizlemesi</CardTitle>
+          <CardTitle>Tile preview</CardTitle>
           <CardDescription>
             {tileVersion > 0
-              ? `v${tileVersion} · ${width}×${height} px · ${rows * cols} tile (satır satır, 0 = sol üst). Oyunda kareler oyuncuya göre karışık sırayla açılır.`
-              : "Henüz kesilmedi."}
+              ? `v${tileVersion} · ${width}×${height} px · ${rows * cols} tiles (row by row, 0 = top left). In the game, tiles unlock in a shuffled order per player.`
+              : "Not sliced yet."}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {tileVersion === 0 ? (
-            <EmptyState title="Görsel yok" description="Soldan bir görsel yükle." />
+            <EmptyState title="No image" description="Upload an image on the left." />
           ) : (
             <>
               <label className="flex items-center gap-2 text-sm">
-                <Switch checked={gaps} onCheckedChange={(v) => setGaps(Boolean(v))} /> Kareleri ayır
+                <Switch checked={gaps} onCheckedChange={(v) => setGaps(Boolean(v))} /> Separate tiles
               </label>
               <div
                 className="grid w-full max-w-2xl"
@@ -129,7 +129,7 @@ export function ImagePanel({
                     {url ? (
                       <img src={url} alt={`Tile ${i}`} className="block size-full object-cover" />
                     ) : (
-                      <div className="flex size-full items-center justify-center text-xs text-destructive">eksik</div>
+                      <div className="flex size-full items-center justify-center text-xs text-destructive">missing</div>
                     )}
                     {gaps && <span className="absolute top-0.5 left-0.5 rounded bg-black/60 px-1 text-[10px] text-white">{i}</span>}
                   </div>
@@ -137,7 +137,7 @@ export function ImagePanel({
               </div>
               {fullUrl && (
                 <a href={fullUrl} target="_blank" rel="noreferrer" className="text-sm underline underline-offset-4">
-                  full.webp&apos;yi aç
+                  Open full.webp
                 </a>
               )}
             </>

@@ -15,10 +15,10 @@ type Guess = UserDetail["guesses"][number];
 
 export function AttemptsTable({ rows, sectionLabel }: { rows: Attempt[]; sectionLabel: Record<string, string> }) {
   const columns: ColumnDef<Attempt>[] = [
-    { accessorKey: "created_at", header: "Tarih", cell: ({ row }) => fmtDateTime(row.original.created_at) },
+    { accessorKey: "created_at", header: "Date", cell: ({ row }) => fmtDateTime(row.original.created_at) },
     {
       id: "where",
-      header: "Section / adım",
+      header: "Section / chapter",
       enableSorting: false,
       cell: ({ row }) => (row.original.section_id ? `${sectionLabel[row.original.section_id] ?? "?"} · ${row.original.step}` : "—"),
     },
@@ -34,7 +34,7 @@ export function AttemptsTable({ rows, sectionLabel }: { rows: Attempt[]; section
     },
     {
       accessorKey: "status",
-      header: "Durum",
+      header: "Status",
       cell: ({ row }) => (
         <Badge variant={row.original.status === "completed" ? "default" : row.original.status === "failed" ? "destructive" : "outline"}>
           {ATTEMPT_STATUS_LABELS[row.original.status]}
@@ -43,7 +43,7 @@ export function AttemptsTable({ rows, sectionLabel }: { rows: Attempt[]; section
     },
     {
       id: "moves",
-      header: "Doğru / yanlış / ipucu",
+      header: "Correct / wrong / hints",
       enableSorting: false,
       cell: ({ row }) => (
         <span className="tabular-nums">
@@ -64,18 +64,18 @@ export function AttemptsTable({ rows, sectionLabel }: { rows: Attempt[]; section
           </span>
         ),
     },
-    { accessorKey: "coins_earned", header: "Coin", cell: ({ row }) => <span className="tabular-nums">{row.original.coins_earned}</span> },
-    { id: "duration", header: "Süre", enableSorting: false, cell: ({ row }) => fmtDuration(row.original.duration_ms) },
+    { accessorKey: "coins_earned", header: "Coins", cell: ({ row }) => <span className="tabular-nums">{row.original.coins_earned}</span> },
+    { id: "duration", header: "Duration", enableSorting: false, cell: ({ row }) => fmtDuration(row.original.duration_ms) },
   ];
-  return <DataTable columns={columns} data={rows} emptyText="Deneme yok." pageSize={25} />;
+  return <DataTable columns={columns} data={rows} emptyText="No attempts." pageSize={25} />;
 }
 
 export function LedgerTable({ rows }: { rows: Ledger[] }) {
   const columns: ColumnDef<Ledger>[] = [
-    { accessorKey: "created_at", header: "Tarih", cell: ({ row }) => fmtDateTime(row.original.created_at) },
+    { accessorKey: "created_at", header: "Date", cell: ({ row }) => fmtDateTime(row.original.created_at) },
     {
       accessorKey: "amount",
-      header: "Miktar",
+      header: "Amount",
       cell: ({ row }) => (
         <span className={`tabular-nums font-medium ${row.original.amount < 0 ? "text-destructive" : ""}`}>
           {row.original.amount > 0 ? "+" : ""}
@@ -85,26 +85,26 @@ export function LedgerTable({ rows }: { rows: Ledger[] }) {
     },
     {
       accessorKey: "reason",
-      header: "Sebep",
+      header: "Reason",
       cell: ({ row }) => <Badge variant="outline">{CURRENCY_REASON_LABELS[row.original.reason as keyof typeof CURRENCY_REASON_LABELS] ?? row.original.reason}</Badge>,
     },
     {
       id: "note",
-      header: "Not",
+      header: "Note",
       enableSorting: false,
       cell: ({ row }) => <span className="text-sm text-muted-foreground">{row.original.note ?? "—"}</span>,
     },
   ];
-  return <DataTable columns={columns} data={rows} emptyText="Coin hareketi yok." pageSize={25} />;
+  return <DataTable columns={columns} data={rows} emptyText="No coin transactions." pageSize={25} />;
 }
 
 export function GuessesTable({ rows, sectionLabel }: { rows: Guess[]; sectionLabel: Record<string, string> }) {
   const columns: ColumnDef<Guess>[] = [
-    { accessorKey: "created_at", header: "Tarih", cell: ({ row }) => fmtDateTime(row.original.created_at) },
+    { accessorKey: "created_at", header: "Date", cell: ({ row }) => fmtDateTime(row.original.created_at) },
     { id: "section", header: "Section", enableSorting: false, cell: ({ row }) => sectionLabel[row.original.section_id] ?? "?" },
-    { accessorKey: "input_text", header: "Yazılan", cell: ({ row }) => <span>&ldquo;{row.original.input_text}&rdquo;</span> },
-    { accessorKey: "is_correct", header: "Sonuç", cell: ({ row }) => (row.original.is_correct ? <Badge>Doğru</Badge> : <Badge variant="outline">Yanlış</Badge>) },
-    { accessorKey: "tiles_open", header: "Açık kare", cell: ({ row }) => <span className="tabular-nums">{row.original.tiles_open}</span> },
+    { accessorKey: "input_text", header: "Input", cell: ({ row }) => <span>&ldquo;{row.original.input_text}&rdquo;</span> },
+    { accessorKey: "is_correct", header: "Result", cell: ({ row }) => (row.original.is_correct ? <Badge>Correct</Badge> : <Badge variant="outline">Wrong</Badge>) },
+    { accessorKey: "tiles_open", header: "Tiles open", cell: ({ row }) => <span className="tabular-nums">{row.original.tiles_open}</span> },
   ];
-  return <DataTable columns={columns} data={rows} emptyText="Tahmin yok." pageSize={25} />;
+  return <DataTable columns={columns} data={rows} emptyText="No guesses." pageSize={25} />;
 }

@@ -13,11 +13,11 @@ export function ImportStorageAudit({ pending: count }: { pending: number }) {
   return (
     <Alert>
       <DatabaseIcon />
-      <AlertTitle>Storage&apos;da {count} eski audit kaydı var</AlertTitle>
-      <AlertDescription>Tablo yokken admin-audit bucket&apos;ına yazılmışlar. Tabloya aktarınca burada görünürler (dosyalar silinmez).</AlertDescription>
+      <AlertTitle>{count} old audit {count === 1 ? "entry" : "entries"} in Storage</AlertTitle>
+      <AlertDescription>They were written to the admin-audit bucket before the table existed. Import them into the table to see them here (the files are not deleted).</AlertDescription>
       <AlertAction>
         <Button size="sm" disabled={pending} onClick={() => run(() => importAuditFromStorage({}))}>
-          {pending && <Spinner />} Tabloya aktar
+          {pending && <Spinner />} Import into table
         </Button>
       </AlertAction>
     </Alert>

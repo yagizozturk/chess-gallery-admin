@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const int = (min: number, max: number) => z.coerce.number().int("Tam sayı").min(min, `En az ${min}`).max(max, `En çok ${max}`);
+const int = (min: number, max: number) => z.coerce.number().int("Must be a whole number").min(min, `At least ${min}`).max(max, `At most ${max}`);
 
 /** Built-in values (the constants in the game's SQL functions); also what a missing key means. */
 export const SETTING_DEFAULTS = {

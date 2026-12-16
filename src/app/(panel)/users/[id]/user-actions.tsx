@@ -30,33 +30,33 @@ export function UserActions(p: Props) {
   const [section, setSection] = useState("all");
   const n = Number(amount);
   const amountValid = amount.trim() !== "" && Number.isInteger(n) && n !== 0 && p.balance + n >= 0;
-  const sectionItems = [{ value: "all", label: "Tüm harita" }, ...p.sections.map((s) => ({ value: s.id, label: `${s.label} (${s.completed} adım)` }))];
+  const sectionItems = [{ value: "all", label: "Whole map" }, ...p.sections.map((s) => ({ value: s.id, label: `${s.label} (${s.completed} ${s.completed === 1 ? "chapter" : "chapters"})` }))];
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CoinsIcon className="size-4" /> Coin düzeltmesi
+            <CoinsIcon className="size-4" /> Adjust coins
           </CardTitle>
           <CardDescription>
-            Ledger&apos;a &apos;admin_adjustment&apos; satırı yazılır; iki sıralamada da sayılır. Şu anki bakiye: {p.balance}. Bakiye eksiye düşemez.
+            Writes an &apos;admin_adjustment&apos; row to the ledger; it counts on both leaderboards. Current balance: {p.balance}. The balance cannot go below 0.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {!p.coinFeature && <FeatureNotice feature="coinAdjustment" />}
           <Field>
-            <FieldLabel htmlFor="amount">Miktar (+ ekler, − düşer)</FieldLabel>
-            <Input id="amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d-]/g, ""))} disabled={!p.coinFeature} placeholder="ör. 50 ya da -20" />
-            {amount && !amountValid && <FieldDescription className="text-destructive">Sıfır olmayan tam sayı; bakiye eksiye düşmemeli.</FieldDescription>}
+            <FieldLabel htmlFor="amount">Amount (+ adds, − deducts)</FieldLabel>
+            <Input id="amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d-]/g, ""))} disabled={!p.coinFeature} placeholder="e.g. 50 or -20" />
+            {amount && !amountValid && <FieldDescription className="text-destructive">A non-zero whole number; the balance must not go below 0.</FieldDescription>}
           </Field>
           <ConfirmAction
-            trigger="Uygula"
+            trigger="Apply"
             triggerVariant="default"
             disabled={!p.coinFeature || !amountValid}
             destructive={n < 0}
-            title={`${n > 0 ? "+" : ""}${n} coin uygulansın mı?`}
-            description={`Bakiye ${p.balance} → ${p.balance + (Number.isFinite(n) ? n : 0)}. Sebep ledger notuna ve audit log'a yazılır.`}
+            title={`Apply ${n > 0 ? "+" : ""}${n} coins?`}
+            description={`Balance ${p.balance} → ${p.balance + (Number.isFinite(n) ? n : 0)}. The reason is written to the ledger note and the audit log.`}
             requireReason
             action={(reason) => adjustCoins({ userId: p.userId, amount: n, reason })}
             onDone={() => setAmount("")}
@@ -67,16 +67,16 @@ export function UserActions(p: Props) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <RotateCcwIcon className="size-4" /> İlerlemeyi sıfırla
+            <RotateCcwIcon className="size-4" /> Reset progress
           </CardTitle>
           <CardDescription>
-            Açılan kareler, section durumu (kare sırası, tahmin hakkı) ve açık denemeler silinir. Coin, rating, seri, başarımlar ve geçmiş (denemeler,
-            tahminler) kalır. Tam koleksiyon bonusu ikinci kez ödenmez.
+            Deletes revealed tiles, section state (tile order, guesses left) and open attempts. Coins, rating, streak, achievements and history (attempts,
+            guesses) are kept. The full collection bonus is not paid twice.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <Field>
-            <FieldLabel>Kapsam</FieldLabel>
+            <FieldLabel>Scope</FieldLabel>
             <Select items={sectionItems} value={section} onValueChange={(v) => setSection(String(v ?? "all"))}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -91,11 +91,11 @@ export function UserActions(p: Props) {
             </Select>
           </Field>
           <ConfirmAction
-            trigger="Sıfırla"
+            trigger="Reset"
             triggerVariant="destructive"
-            title="İlerleme sıfırlansın mı?"
-            description={section === "all" ? "Oyuncu haritanın başına döner." : "Oyuncu bu section'a baştan başlar."}
-            confirmLabel="Sıfırla"
+            title="Reset progress?"
+            description={section === "all" ? "The player goes back to the start of the map." : "The player starts this section over."}
+            confirmLabel="Reset"
             requireReason
             action={(reason) => resetProgress({ userId: p.userId, sectionId: section === "all" ? null : section, reason })}
           />
@@ -105,18 +105,18 @@ export function UserActions(p: Props) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <UserPenIcon className="size-4" /> Görünen ad
+            <UserPenIcon className="size-4" /> Display name
           </CardTitle>
-          <CardDescription>Sıralamada görünen ad. Büyük/küçük harf duyarsız benzersiz, en fazla 40 karakter.</CardDescription>
+          <CardDescription>Name shown on the leaderboard. Unique (case-insensitive), at most 40 characters.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
           <ConfirmAction
-            trigger="Adı değiştir"
+            trigger="Change name"
             triggerVariant="outline"
             destructive={false}
             disabled={!name.trim() || name.trim() === p.displayName}
-            title={`Ad "${name.trim()}" olsun mu?`}
+            title={`Rename to "${name.trim()}"?`}
             requireReason
             action={(reason) => renameUser({ userId: p.userId, name, reason })}
           />
@@ -126,10 +126,10 @@ export function UserActions(p: Props) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ShieldIcon className="size-4" /> Yetki ve engelleme
+            <ShieldIcon className="size-4" /> Permissions and ban
           </CardTitle>
           <CardDescription>
-            Admin = auth app_metadata.role &apos;admin&apos;. Engelleme Supabase Auth ban&apos;ı{p.banFeature ? " + profiles.banned_at (RPC'ler reddeder, sıralamada görünmez)" : ""}.
+            Admin = auth app_metadata.role &apos;admin&apos;. Ban = Supabase Auth ban{p.banFeature ? " + profiles.banned_at (RPCs refuse, hidden from leaderboards)" : ""}.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -137,31 +137,31 @@ export function UserActions(p: Props) {
           <div className="flex flex-wrap gap-2">
             {p.isAdmin ? (
               <ConfirmAction
-                trigger="Admin yetkisini kaldır"
+                trigger="Revoke admin"
                 triggerVariant="outline"
                 disabled={p.isSelf}
-                title="Admin yetkisi kaldırılsın mı?"
-                description="Bu hesap panele giremez."
+                title="Revoke admin?"
+                description="This account will no longer be able to sign in to the panel."
                 requireReason
                 action={(reason) => setAdmin({ userId: p.userId, admin: false, reason })}
               />
             ) : (
               <ConfirmAction
-                trigger="Admin yap"
+                trigger="Make admin"
                 triggerVariant="outline"
                 disabled={p.isAnonymous || p.banned}
-                title="Admin yapılsın mı?"
-                description="Bu hesap panele girip her işlemi yapabilir. Ayrıca istatistik ve listelerde gizlenir."
+                title="Make admin?"
+                description="This account will be able to sign in to the panel and do anything. It will also be hidden from stats and lists."
                 requireReason
                 action={(reason) => setAdmin({ userId: p.userId, admin: true, reason })}
               />
             )}
             {p.banned ? (
               <ConfirmAction
-                trigger="Engeli kaldır"
+                trigger="Unban"
                 triggerVariant="outline"
                 destructive={false}
-                title="Engel kaldırılsın mı?"
+                title="Unban player?"
                 requireReason
                 action={(reason) => unbanUser({ userId: p.userId, reason })}
               />
@@ -169,20 +169,20 @@ export function UserActions(p: Props) {
               <ConfirmAction
                 trigger={
                   <>
-                    <BanIcon /> Engelle
+                    <BanIcon /> Ban
                   </>
                 }
                 triggerVariant="destructive"
                 disabled={p.isSelf || p.isAdmin}
-                title="Oyuncu engellensin mi?"
-                description="Yeni giriş ve oturum yenileme kapanır. Veriler silinmez."
-                confirmLabel="Engelle"
+                title="Ban player?"
+                description="New sign-ins and session refreshes are blocked. No data is deleted."
+                confirmLabel="Ban"
                 requireReason
                 action={(reason) => banUser({ userId: p.userId, reason })}
               />
             )}
           </div>
-          {p.isAnonymous && !p.isAdmin && <p className="text-xs text-muted-foreground">Anonim hesabın e-postası olmadığı için admin yapılamaz.</p>}
+          {p.isAnonymous && !p.isAdmin && <p className="text-xs text-muted-foreground">An anonymous account has no email, so it cannot be made admin.</p>}
         </CardContent>
       </Card>
     </div>

@@ -40,8 +40,8 @@ export function AnswersPanel({
   const { run, pending } = useAction();
 
   const columns: ColumnDef<Answer>[] = [
-    { accessorKey: "locale", header: "Dil", cell: ({ row }) => <Badge variant="outline">{row.original.locale}</Badge>, size: 80 },
-    { accessorKey: "answer", header: "Kabul edilen cevap" },
+    { accessorKey: "locale", header: "Language", cell: ({ row }) => <Badge variant="outline">{row.original.locale}</Badge>, size: 80 },
+    { accessorKey: "answer", header: "Accepted answer" },
     {
       id: "actions",
       header: "",
@@ -49,16 +49,16 @@ export function AnswersPanel({
       size: 100,
       cell: ({ row }) => (
         <div className="flex justify-end gap-1">
-          <Button size="icon-sm" variant="ghost" aria-label="Düzenle" onClick={() => setEditing(row.original)}>
+          <Button size="icon-sm" variant="ghost" aria-label="Edit" onClick={() => setEditing(row.original)}>
             <PencilIcon />
           </Button>
           <ConfirmAction
             trigger={<Trash2Icon />}
             triggerSize="icon-sm"
             triggerVariant="ghost"
-            title="Cevap silinsin mi?"
+            title="Delete answer?"
             description={row.original.answer}
-            confirmLabel="Sil"
+            confirmLabel="Delete"
             action={() => deleteAnswer({ sectionId, id: row.original.id })}
           />
         </div>
@@ -71,17 +71,17 @@ export function AnswersPanel({
       <DataTable
         columns={columns}
         data={answers}
-        searchPlaceholder="Cevaplarda ara…"
-        emptyText="Kabul edilen cevap yok: kimse bu tabloyu tahmin edemez."
+        searchPlaceholder="Search answers…"
+        emptyText="No accepted answers: nobody can guess this painting."
         initialSorting={[{ id: "locale", desc: false }]}
       />
       <div className="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle>Cevap ekle</CardTitle>
+            <CardTitle>Add answers</CardTitle>
             <CardDescription>
-              Her satır bir cevap. Eşleştirme büyük/küçük harf, aksan, noktalama ve baştaki artikelleri yok sayar, birkaç yazım hatasını kabul eder;
-              tr cevaplarda iyelik ekleri, en cevaplarda okunuş benzerliği de dikkate alınır.
+              One answer per line. Matching ignores case, accents, punctuation and leading articles, and tolerates a few typos;
+              it also handles possessive suffixes for tr answers and sound-alike spellings for en answers.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -93,16 +93,16 @@ export function AnswersPanel({
             >
               <FieldGroup>
                 <Field>
-                  <FieldLabel htmlFor="a-locale">Dil</FieldLabel>
+                  <FieldLabel htmlFor="a-locale">Language</FieldLabel>
                   <Input id="a-locale" value={locale} onChange={(e) => setLocale(e.target.value)} placeholder="en" />
                   <FieldDescription>en, tr, nl, fr…</FieldDescription>
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="a-text">Cevaplar</FieldLabel>
+                  <FieldLabel htmlFor="a-text">Answers</FieldLabel>
                   <Textarea id="a-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={"Girl with a Pearl Earring\nGirl with a Turban"} />
                 </Field>
                 <Button type="submit" disabled={pending || !text.trim()}>
-                  Ekle
+                  Add
                 </Button>
               </FieldGroup>
             </form>
@@ -110,8 +110,8 @@ export function AnswersPanel({
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Tahmin testi</CardTitle>
-            <CardDescription>Bir oyuncu bunu yazsa kabul edilir mi? (Oyunun kendi eşleştirmesi.)</CardDescription>
+            <CardTitle>Guess test</CardTitle>
+            <CardDescription>Would this be accepted if a player typed it? (Uses the game&apos;s own matching.)</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             {testEnabled ? (
@@ -122,9 +122,9 @@ export function AnswersPanel({
                   void run(() => testGuess({ paintingId, text: guess }), { refresh: false, onSuccess: (d) => setResult(d ?? null) });
                 }}
               >
-                <Input value={guess} onChange={(e) => setGuess(e.target.value)} placeholder="inci küpeli kız" />
+                <Input value={guess} onChange={(e) => setGuess(e.target.value)} placeholder="girl with a pearl earring" />
                 <Button type="submit" variant="outline" disabled={pending || !guess.trim()}>
-                  Dene
+                  Test
                 </Button>
               </form>
             ) : (
@@ -133,7 +133,7 @@ export function AnswersPanel({
             {result && (
               <div className="flex items-center gap-2 text-sm">
                 {result.accepted ? <CheckCircle2Icon className="size-4 text-green-600" /> : <XCircleIcon className="size-4 text-destructive" />}
-                {result.accepted ? "Kabul edilir" : "Kabul edilmez"} · normalleşmiş: <code>{result.normalized}</code>
+                {result.accepted ? "Accepted" : "Not accepted"} · normalized: <code>{result.normalized}</code>
               </div>
             )}
           </CardContent>
@@ -143,7 +143,7 @@ export function AnswersPanel({
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Cevabı düzenle</DialogTitle>
+            <DialogTitle>Edit answer</DialogTitle>
           </DialogHeader>
           {editing && (
             <form
@@ -155,11 +155,11 @@ export function AnswersPanel({
             >
               <FieldGroup>
                 <Field>
-                  <FieldLabel htmlFor="e-locale">Dil</FieldLabel>
+                  <FieldLabel htmlFor="e-locale">Language</FieldLabel>
                   <Input id="e-locale" value={editing.locale} onChange={(e) => setEditing({ ...editing, locale: e.target.value })} />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="e-answer">Cevap</FieldLabel>
+                  <FieldLabel htmlFor="e-answer">Answer</FieldLabel>
                   <Input id="e-answer" value={editing.answer} onChange={(e) => setEditing({ ...editing, answer: e.target.value })} />
                 </Field>
               </FieldGroup>
@@ -167,10 +167,10 @@ export function AnswersPanel({
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Vazgeç
+              Cancel
             </Button>
             <Button type="submit" form="answer-form" disabled={pending}>
-              Kaydet
+              Save
             </Button>
           </DialogFooter>
         </DialogContent>

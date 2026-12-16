@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { requireAdmin } from "@/lib/auth";
 import { getFeatures } from "@/lib/features";
 
-export const metadata: Metadata = { title: "Yeni section" };
+export const metadata: Metadata = { title: "New section" };
 
 export default async function NewSectionPage() {
   await requireAdmin();
@@ -13,8 +13,8 @@ export default async function NewSectionPage() {
   return (
     <>
       <PageHeader
-        title="Yeni section"
-        description="Section pasif oluşturulur ve en sona eklenir; chapter'lar grid'e göre otomatik açılır. Sonra görseli yükle, tahminleri ekle, aktifleştir."
+        title="New section"
+        description="The section is created inactive and added at the end; chapters are created automatically from the grid. Then upload the image, add accepted answers and activate it."
       />
       <SectionFormCard paletteEnabled={features.palette} placePalette={null} />
     </>

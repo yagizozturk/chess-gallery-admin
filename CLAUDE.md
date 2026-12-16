@@ -1,7 +1,7 @@
 # Chess Gallery Admin
 
 Chess Gallery oyununun admin paneli: Next.js 16 (App Router) + TypeScript + Tailwind 4 + shadcn/ui (base-nova, Base UI) + Supabase.
-Oyunla ilgili her işlem buradan yapılır. Arayüz Türkçe, açık/koyu tema.
+Oyunla ilgili her işlem buradan yapılır. Arayüz İngilizce, açık/koyu tema.
 
 @AGENTS.md
 

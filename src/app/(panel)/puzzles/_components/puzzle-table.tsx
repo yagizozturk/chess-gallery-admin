@@ -36,20 +36,20 @@ export function PuzzleTable({ rows, server, toolbar }: { rows: PuzzleListRow[]; 
       size: 32,
       header: () => (
         <Checkbox
-          aria-label="Sayfadakilerin hepsini seç"
+          aria-label="Select all on this page"
           checked={allOnPage}
           onCheckedChange={(on) => setSelected((prev) => new Set(on ? [...prev, ...pageIds] : [...prev].filter((id) => !pageIds.includes(id))))}
         />
       ),
       cell: ({ row }) => (
         <span onClick={(e) => e.stopPropagation()}>
-          <Checkbox aria-label="Seç" checked={selected.has(row.original.id)} onCheckedChange={(on) => toggle(row.original.id, on === true)} />
+          <Checkbox aria-label="Select" checked={selected.has(row.original.id)} onCheckedChange={(on) => toggle(row.original.id, on === true)} />
         </span>
       ),
     },
     {
       accessorKey: "source_id",
-      header: "Kaynak",
+      header: "Source",
       cell: ({ row }) => (
         <div className="flex flex-col">
           <span className="font-mono text-sm">{row.original.source_id ?? shortId(row.original.id)}</span>
@@ -60,18 +60,18 @@ export function PuzzleTable({ rows, server, toolbar }: { rows: PuzzleListRow[]; 
     { accessorKey: "rating", header: "Rating", cell: ({ row }) => <span className="tabular-nums">{row.original.rating}</span> },
     {
       accessorKey: "type",
-      header: "Tip",
+      header: "Type",
       enableSorting: false,
       cell: ({ row }) => <Badge variant="outline">{PUZZLE_TYPE_LABELS[row.original.type]}</Badge>,
     },
     {
       id: "themes",
-      header: "Temalar",
+      header: "Themes",
       enableSorting: false,
       cell: ({ row }) => (
         <div className="flex max-w-md flex-wrap gap-1">
           {row.original.themes.slice(0, 4).map((t) => (
-            <Badge key={t.slug} variant="secondary" title={`ağırlık ${t.weight}`}>
+            <Badge key={t.slug} variant="secondary" title={`weight ${t.weight}`}>
               {t.title}
             </Badge>
           ))}
@@ -79,15 +79,15 @@ export function PuzzleTable({ rows, server, toolbar }: { rows: PuzzleListRow[]; 
         </div>
       ),
     },
-    { accessorKey: "popularity", header: "Popülerlik", cell: ({ row }) => <span className="tabular-nums">{row.original.popularity ?? "—"}</span> },
+    { accessorKey: "popularity", header: "Popularity", cell: ({ row }) => <span className="tabular-nums">{row.original.popularity ?? "—"}</span> },
     {
       id: "played",
-      header: "Oynanma",
+      header: "Plays",
       enableSorting: false,
       cell: ({ row }) =>
         row.original.attempts ? (
           <span className="tabular-nums">
-            {fmtNumber(row.original.attempts)} <span className="text-muted-foreground">({fmtNumber(row.original.solved)} çözüldü)</span>
+            {fmtNumber(row.original.attempts)} <span className="text-muted-foreground">({fmtNumber(row.original.solved)} solved)</span>
           </span>
         ) : (
           <span className="text-muted-foreground">—</span>
@@ -95,11 +95,11 @@ export function PuzzleTable({ rows, server, toolbar }: { rows: PuzzleListRow[]; 
     },
     {
       id: "is_active",
-      header: "Durum",
+      header: "Status",
       enableSorting: false,
-      cell: ({ row }) => (row.original.is_active ? <Badge>Aktif</Badge> : <Badge variant="outline">Pasif</Badge>),
+      cell: ({ row }) => (row.original.is_active ? <Badge>Active</Badge> : <Badge variant="outline">Inactive</Badge>),
     },
-    { accessorKey: "created_at", header: "Eklenme", cell: ({ row }) => <span className="text-muted-foreground">{fmtDate(row.original.created_at)}</span> },
+    { accessorKey: "created_at", header: "Added", cell: ({ row }) => <span className="text-muted-foreground">{fmtDate(row.original.created_at)}</span> },
   ];
 
   const bulk = (active: boolean) =>
@@ -109,15 +109,15 @@ export function PuzzleTable({ rows, server, toolbar }: { rows: PuzzleListRow[]; 
     <div className="flex flex-col gap-2">
       {selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
-          <span>{selected.size} puzzle seçili</span>
+          <span>{selected.size} puzzles selected</span>
           <Button size="sm" variant="outline" disabled={pending} onClick={() => bulk(true)}>
-            Aktifleştir
+            Activate
           </Button>
           <Button size="sm" variant="outline" disabled={pending} onClick={() => bulk(false)}>
-            Pasifleştir
+            Deactivate
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
-            Seçimi temizle
+            Clear selection
           </Button>
         </div>
       )}
@@ -126,7 +126,7 @@ export function PuzzleTable({ rows, server, toolbar }: { rows: PuzzleListRow[]; 
         data={rows}
         server={server}
         toolbar={toolbar}
-        emptyText="Filtreye uyan puzzle yok."
+        emptyText="No puzzles match the filters."
         onRowClick={(r) => router.push(`/puzzles/${r.id}`)}
         rowClassName={(r) => (r.is_active ? undefined : "opacity-60")}
       />

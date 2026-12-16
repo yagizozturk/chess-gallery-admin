@@ -15,7 +15,7 @@ import { useAction } from "@/lib/use-action";
 type Item = { kind: "lottie" | "image"; path: string; url: string };
 
 function Preview({ item }: { item: Item | null }) {
-  if (!item) return <div className="flex h-20 items-center justify-center rounded-md border border-dashed text-xs text-muted-foreground">Boş</div>;
+  if (!item) return <div className="flex h-20 items-center justify-center rounded-md border border-dashed text-xs text-muted-foreground">Empty</div>;
   return item.kind === "image" ? (
     <img src={item.url} alt={item.path} className="h-20 w-full rounded-md bg-muted object-contain" />
   ) : (
@@ -72,10 +72,10 @@ export function DecorationsPanel({
     <div className="flex flex-col gap-4">
       <Card>
         <CardHeader>
-          <CardTitle>Dönemeç süsleri</CardTitle>
+          <CardTitle>Bend decorations</CardTitle>
           <CardDescription>
-            section_decorations · public “decorations” bucket. Bu section&apos;ın {bends} dönemeci var (0 = en üstteki, boş tarafı sağda). Lottie
-            (.json) ya da .png/.webp/.gif, en fazla 2 MB. Süs tabloyu ele vermemeli.
+            section_decorations · public “decorations” bucket. This section has {bends} bends (0 = the topmost, open side on the right). Lottie
+            (.json) or .png/.webp/.gif, up to 2 MB. A decoration must not give the painting away.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -85,12 +85,12 @@ export function DecorationsPanel({
               return (
                 <div key={bend} className="flex flex-col gap-2 rounded-lg border p-3">
                   <div className="flex items-center justify-between text-sm font-medium">
-                    Dönemeç {bend} {d && <Badge variant="outline">{d.kind}</Badge>}
+                    Bend {bend} {d && <Badge variant="outline">{d.kind}</Badge>}
                   </div>
                   <Preview item={d} />
                   <div className="flex gap-1">
                     <UploadButton
-                      label={d ? "Değiştir" : "Yükle"}
+                      label={d ? "Replace" : "Upload"}
                       accept=".json,image/png,image/webp,image/gif"
                       disabled={pending}
                       onFile={(f) => send(uploadDecoration, f, { bend: String(bend) })}
@@ -100,8 +100,8 @@ export function DecorationsPanel({
                         trigger={<Trash2Icon />}
                         triggerSize="icon-sm"
                         triggerVariant="ghost"
-                        title={`Dönemeç ${bend} süsü kaldırılsın mı?`}
-                        confirmLabel="Kaldır"
+                        title={`Remove bend ${bend} decoration?`}
+                        confirmLabel="Remove"
                         action={() => removeDecoration({ sectionId, bend })}
                       />
                     )}
@@ -111,28 +111,28 @@ export function DecorationsPanel({
             })}
           </div>
           {decorations.some((d) => d.bend >= bends) && (
-            <p className="mt-3 text-sm text-destructive">Grid&apos;e göre fazla dönemeç süsü var; haritada görünmez.</p>
+            <p className="mt-3 text-sm text-destructive">There are decorations for bends beyond this grid; they do not show on the map.</p>
           )}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Kapı</CardTitle>
+          <CardTitle>Gate</CardTitle>
           <CardDescription>
-            section_gates: section&apos;ın ilk adımının altında tam genişlikte görsel (müze girişi). .svg, .png, .webp, .gif ya da Lottie; SVG
-            1290 px PNG&apos;ye çevrilir. Yükseklik/genişlik en fazla 4.
+            section_gates: a full-width image below the section&apos;s first step (the museum entrance). .svg, .png, .webp, .gif or Lottie; SVG
+            is converted to a 1290 px PNG. Height/width at most 4.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <div className="max-w-md">
             <Preview item={gate} />
           </div>
-          {gate && <p className="text-xs text-muted-foreground">Oran (yükseklik/genişlik): {gate.aspect}</p>}
+          {gate && <p className="text-xs text-muted-foreground">Ratio (height/width): {gate.aspect}</p>}
           <div className="flex gap-2">
-            <UploadButton label={gate ? "Değiştir" : "Yükle"} accept=".json,.svg,image/png,image/webp,image/gif" disabled={pending} onFile={(f) => send(uploadGate, f)} />
+            <UploadButton label={gate ? "Replace" : "Upload"} accept=".json,.svg,image/png,image/webp,image/gif" disabled={pending} onFile={(f) => send(uploadGate, f)} />
             {gate && (
-              <ConfirmAction trigger="Kapıyı kaldır" triggerSize="sm" title="Kapı kaldırılsın mı?" confirmLabel="Kaldır" action={() => removeGate({ sectionId })} />
+              <ConfirmAction trigger="Remove gate" triggerSize="sm" title="Remove gate?" confirmLabel="Remove" action={() => removeGate({ sectionId })} />
             )}
           </div>
         </CardContent>

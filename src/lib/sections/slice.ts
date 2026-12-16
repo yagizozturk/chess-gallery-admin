@@ -28,7 +28,7 @@ export async function slicePainting(
     .eq("id", sectionId)
     .maybeSingle();
   if (sectionError) throw sectionError;
-  if (!section) throw new Error(`Section ${sectionId} bulunamadı`);
+  if (!section) throw new Error(`Section ${sectionId} not found`);
 
   const rows = section.grid_rows;
   const cols = section.grid_cols;
@@ -59,7 +59,7 @@ export async function slicePainting(
   const storage = db.storage.from(TILES_BUCKET);
   for (const upload of uploads) {
     const { error } = await storage.upload(upload.path, upload.body, { contentType: "image/webp", upsert: true });
-    if (error) throw new Error(`${TILES_BUCKET}/${upload.path} yüklenemedi: ${error.message}`);
+    if (error) throw new Error(`Could not upload ${TILES_BUCKET}/${upload.path}: ${error.message}`);
   }
 
   // Switch to the new version only once every file is uploaded.
@@ -74,7 +74,7 @@ export async function slicePainting(
   const stale = await listSectionFiles(sectionId, `v${version}`);
   if (stale.length > 0) {
     const { error } = await storage.remove(stale);
-    if (error) throw new Error(`Eski tile'lar silinemedi: ${error.message}`);
+    if (error) throw new Error(`Could not delete old tiles: ${error.message}`);
   }
 
   await configureSigningIfRemote();
@@ -112,7 +112,7 @@ async function configureSigningIfRemote(): Promise<void> {
     p_storage_url: `${url.replace(/\/+$/, "")}/storage/v1`,
     p_service_role_key: key,
   });
-  if (error) throw new Error(`URL imzalama ayarlanamadı: ${error.message}`);
+  if (error) throw new Error(`Could not configure URL signing: ${error.message}`);
 }
 
 /** Signed URLs (1 h) for a section's current tiles and full image. */

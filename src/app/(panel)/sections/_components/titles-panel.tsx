@@ -29,23 +29,23 @@ export function TitlesPanel({ sectionId, paintingId, titles }: { sectionId: stri
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          painting_titles: tablo açılınca oyuncuya gösterilen ad. Uygulama önce oyuncunun dilini, sonra dilin kökünü, sonra en, en son
-          tablonun varsayılan başlığını kullanır.
+          painting_titles: the name shown to the player when the painting is revealed. The app tries the player&apos;s language, then the base
+          language, then en, and finally the painting&apos;s default title.
         </p>
         <Button size="sm" onClick={() => open(null)}>
-          <PlusIcon /> Dil ekle
+          <PlusIcon /> Add language
         </Button>
       </div>
       {titles.length === 0 ? (
-        <EmptyState title="Dile göre başlık yok" description="Oyuncular varsayılan başlığı görür." />
+        <EmptyState title="No per-language titles" description="Players see the default title." />
       ) : (
         <div className="overflow-hidden rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Dil</TableHead>
-                <TableHead>Başlık</TableHead>
-                <TableHead>Sanatçı (gösterim)</TableHead>
+                <TableHead>Language</TableHead>
+                <TableHead>Title</TableHead>
+                <TableHead>Artist (display)</TableHead>
                 <TableHead className="w-28" />
               </TableRow>
             </TableHeader>
@@ -56,15 +56,15 @@ export function TitlesPanel({ sectionId, paintingId, titles }: { sectionId: stri
                   <TableCell>{t.title}</TableCell>
                   <TableCell>{t.artist_display}</TableCell>
                   <TableCell className="flex justify-end gap-1">
-                    <Button size="icon-sm" variant="ghost" aria-label="Düzenle" onClick={() => open(t)}>
+                    <Button size="icon-sm" variant="ghost" aria-label="Edit" onClick={() => open(t)}>
                       <PencilIcon />
                     </Button>
                     <ConfirmAction
                       trigger={<Trash2Icon />}
                       triggerSize="icon-sm"
                       triggerVariant="ghost"
-                      title={`${t.locale} başlığı silinsin mi?`}
-                      confirmLabel="Sil"
+                      title={`Delete ${t.locale} title?`}
+                      confirmLabel="Delete"
                       action={() => deleteTitle({ sectionId, paintingId, locale: t.locale })}
                     />
                   </TableCell>
@@ -78,8 +78,8 @@ export function TitlesPanel({ sectionId, paintingId, titles }: { sectionId: stri
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{isNew ? "Dil ekle" : `${editing?.locale} başlığı`}</DialogTitle>
-            <DialogDescription>Aynı dil kodu varsa üzerine yazılır.</DialogDescription>
+            <DialogTitle>{isNew ? "Add language" : `${editing?.locale} title`}</DialogTitle>
+            <DialogDescription>An existing entry with the same language code is overwritten.</DialogDescription>
           </DialogHeader>
           {editing && (
             <form
@@ -91,16 +91,16 @@ export function TitlesPanel({ sectionId, paintingId, titles }: { sectionId: stri
             >
               <FieldGroup>
                 <Field>
-                  <FieldLabel htmlFor="t-locale">Dil kodu</FieldLabel>
+                  <FieldLabel htmlFor="t-locale">Language code</FieldLabel>
                   <Input id="t-locale" value={editing.locale} disabled={!isNew} onChange={(e) => setEditing({ ...editing, locale: e.target.value })} placeholder="tr" />
-                  <FieldDescription>en, tr ya da pt-BR gibi.</FieldDescription>
+                  <FieldDescription>e.g. en, tr or pt-BR.</FieldDescription>
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="t-title">Başlık</FieldLabel>
+                  <FieldLabel htmlFor="t-title">Title</FieldLabel>
                   <Input id="t-title" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="t-artist">Sanatçı (gösterim)</FieldLabel>
+                  <FieldLabel htmlFor="t-artist">Artist (display)</FieldLabel>
                   <Input id="t-artist" value={editing.artist_display} onChange={(e) => setEditing({ ...editing, artist_display: e.target.value })} />
                 </Field>
               </FieldGroup>
@@ -108,10 +108,10 @@ export function TitlesPanel({ sectionId, paintingId, titles }: { sectionId: stri
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Vazgeç
+              Cancel
             </Button>
             <Button type="submit" form="title-form" disabled={pending}>
-              Kaydet
+              Save
             </Button>
           </DialogFooter>
         </DialogContent>

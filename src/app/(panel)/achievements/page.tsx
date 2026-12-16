@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { requireAdmin } from "@/lib/auth";
 import { adminDb } from "@/lib/supabase/admin";
 
-export const metadata: Metadata = { title: "Başarımlar" };
+export const metadata: Metadata = { title: "Achievements" };
 
 export default async function AchievementsPage() {
   await requireAdmin();
@@ -23,8 +23,8 @@ export default async function AchievementsPage() {
   return (
     <>
       <PageHeader
-        title="Başarımlar"
-        description="Her başarım oyuncu başına bir kez kazanılır; coin ödülü kazanıldığı anda ledger'a 'achievement' olarak yazılır. Uygulama adları slug'a göre çevirir."
+        title="Achievements"
+        description="Each achievement is earned once per player; its coin reward is written to the ledger as 'achievement' when earned. The app translates names by slug."
       />
       <AchievementsTable rows={rows} />
     </>

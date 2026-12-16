@@ -9,14 +9,14 @@ export function FeatureNotice({ feature, children }: { feature: keyof Features; 
   return (
     <Alert>
       <DatabaseZapIcon />
-      <AlertTitle>Migration bekleniyor</AlertTitle>
+      <AlertTitle>Migration pending</AlertTitle>
       <AlertDescription>
         <p>
-          Bu özellik <code className="font-mono text-xs">supabase-proposals/{PROPOSAL_FILES[feature]}</code> uygulanınca
-          açılır. {children}
+          This feature turns on once <code className="font-mono text-xs">supabase-proposals/{PROPOSAL_FILES[feature]}</code> is
+          applied. {children}
         </p>
         <Link href="/migrations" className="underline underline-offset-4">
-          Önerilen migration&apos;lar
+          Proposed migrations
         </Link>
       </AlertDescription>
     </Alert>

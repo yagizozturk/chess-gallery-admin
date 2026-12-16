@@ -11,8 +11,8 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Temayı değiştir"
-      title="Açık / koyu tema"
+      aria-label="Toggle theme"
+      title="Light / dark theme"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       <SunIcon className="hidden dark:block" />

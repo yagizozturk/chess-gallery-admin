@@ -3,39 +3,39 @@ import type { Database } from "@/types/database";
 type Enums = Database["public"]["Enums"];
 
 export const START_LEVEL_LABELS: Record<Enums["start_level"], string> = {
-  beginner: "Başlangıç (800)",
-  easy: "Kolay (1100)",
-  medium: "Orta (1400)",
-  hard: "Zor (1700)",
-  expert: "Uzman (2000)",
+  beginner: "Beginner (800)",
+  easy: "Easy (1100)",
+  medium: "Medium (1400)",
+  hard: "Hard (1700)",
+  expert: "Expert (2000)",
 };
 
 export const PUZZLE_TYPE_LABELS: Record<Enums["puzzle_type"], string> = {
-  tactic: "Taktik",
-  opening: "Açılış",
-  famous_game: "Ünlü oyun",
+  tactic: "Tactic",
+  opening: "Opening",
+  famous_game: "Famous game",
 };
 
 export const ATTEMPT_STATUS_LABELS: Record<Enums["attempt_status"], string> = {
-  started: "Başladı",
-  completed: "Çözüldü",
-  failed: "Başarısız",
-  abandoned: "Bırakıldı",
-  expired: "Süresi doldu",
+  started: "Started",
+  completed: "Solved",
+  failed: "Failed",
+  abandoned: "Abandoned",
+  expired: "Expired",
 };
 
 export const CURRENCY_REASON_LABELS: Record<string, string> = {
   puzzle: "Puzzle",
-  final_bonus: "Final bonusu",
-  achievement: "Başarım",
-  guess_bonus: "Tahmin bonusu",
-  full_collection: "Tam koleksiyon",
-  admin_adjustment: "Admin düzeltmesi",
+  final_bonus: "Final bonus",
+  achievement: "Achievement",
+  guess_bonus: "Guess bonus",
+  full_collection: "Full collection",
+  admin_adjustment: "Admin adjustment",
 };
 
 export const DECORATION_KIND_LABELS: Record<Enums["decoration_kind"], string> = {
-  lottie: "Lottie animasyonu",
-  image: "Görsel",
+  lottie: "Lottie animation",
+  image: "Image",
 };
 
 export const PUZZLE_TYPES = Object.keys(PUZZLE_TYPE_LABELS) as [Enums["puzzle_type"], ...Enums["puzzle_type"][]];

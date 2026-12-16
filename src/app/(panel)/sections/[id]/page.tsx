@@ -44,11 +44,11 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
   const defaultTab = TABS.includes(tab as (typeof TABS)[number]) ? tab : "general";
   const busy = hasPlayerData(playerData);
   const gridLocked = busy
-    ? "Oyuncu verisi olduğu için grid değiştirilemez."
+    ? "The grid cannot change because there is player data."
     : section.is_active
-      ? "Grid'i değiştirmek için önce pasifleştir."
+      ? "Deactivate the section to change the grid."
       : null;
-  const playerSummary = `${fmtNumber(playerData.states)} oyuncu girdi · ${fmtNumber(playerData.progress)} açılmış kare · ${fmtNumber(playerData.attempts)} deneme · ${fmtNumber(playerData.guesses)} tahmin`;
+  const playerSummary = `${fmtNumber(playerData.states)} players entered · ${fmtNumber(playerData.progress)} tiles unlocked · ${fmtNumber(playerData.attempts)} attempts · ${fmtNumber(playerData.guesses)} guesses`;
 
   return (
     <>
@@ -56,7 +56,7 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
         title={
           <span className="flex flex-wrap items-center gap-2">
             {painting.title}
-            <Badge variant={section.is_active ? "default" : "outline"}>{section.is_active ? "Aktif" : "Pasif"}</Badge>
+            <Badge variant={section.is_active ? "default" : "outline"}>{section.is_active ? "Active" : "Inactive"}</Badge>
             <Badge variant="secondary">#{section.order_index}</Badge>
           </span>
         }
@@ -68,18 +68,18 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
         }
         actions={
           <Button variant="outline" render={<Link href={`/chapters?section=${id}`} />}>
-            <ListOrderedIcon /> Chapter&apos;lar
+            <ListOrderedIcon /> Chapters
           </Button>
         }
       />
 
       <Tabs defaultValue={defaultTab}>
         <TabsList className="flex-wrap">
-          <TabsTrigger value="general">Genel</TabsTrigger>
-          <TabsTrigger value="titles">Başlıklar ({detail.titles.length})</TabsTrigger>
-          <TabsTrigger value="answers">Tahminler ({detail.answers.length})</TabsTrigger>
-          <TabsTrigger value="image">Görsel ve tile&apos;lar</TabsTrigger>
-          <TabsTrigger value="decorations">Süsler ve kapı</TabsTrigger>
+          <TabsTrigger value="general">General</TabsTrigger>
+          <TabsTrigger value="titles">Titles ({detail.titles.length})</TabsTrigger>
+          <TabsTrigger value="answers">Accepted answers ({detail.answers.length})</TabsTrigger>
+          <TabsTrigger value="image">Image and tiles</TabsTrigger>
+          <TabsTrigger value="decorations">Decorations and gate</TabsTrigger>
         </TabsList>
 
         <TabsContent value="general" className="mt-4 flex flex-col gap-4">
@@ -104,7 +104,7 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
               palette: detail.palette ?? "",
             }}
           />
-          {!features.palette && <FeatureNotice feature="palette">Şimdilik renk, aktif section&apos;lar içindeki sıraya göre veriliyor.</FeatureNotice>}
+          {!features.palette && <FeatureNotice feature="palette">For now, the colour comes from the order among active sections.</FeatureNotice>}
           <DangerZone sectionId={id} active={section.is_active} playerSummary={playerSummary} canDelete={!busy} />
         </TabsContent>
 

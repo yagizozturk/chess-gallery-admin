@@ -8,9 +8,9 @@ import { audit, importStorageAudit } from "@/lib/audit";
 import { getFeatures } from "@/lib/features";
 
 export const importAuditFromStorage = adminAction(z.object({}), async (_input, admin) => {
-  if (!(await getFeatures()).auditTable) throw new UserError("Önce admin_audit_log migration'ı uygulanmalı.");
+  if (!(await getFeatures()).auditTable) throw new UserError("The admin_audit_log migration must be applied first.");
   const count = await importStorageAudit();
   await audit(admin, { action: "audit.import_storage", targetType: "audit", after: { count } });
   revalidatePath("/audit");
-  return { ok: true, message: `${count} kayıt tabloya aktarıldı` };
+  return { ok: true, message: `${count} entr${count === 1 ? "y" : "ies"} imported into the table` };
 });

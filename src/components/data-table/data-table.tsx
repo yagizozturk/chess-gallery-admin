@@ -41,7 +41,7 @@ export function DataTable<TData, TValue>({
   server,
   searchPlaceholder,
   toolbar,
-  emptyText = "Kayıt yok.",
+  emptyText = "No records.",
   initialSorting = [],
   pageSize = 20,
   onRowClick,

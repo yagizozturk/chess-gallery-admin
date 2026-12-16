@@ -25,42 +25,42 @@ export function SettingsFormCard({ values, editable }: { values: SettingsInput; 
       <Card>
         <CardHeader>
           <CardTitle>Puzzle</CardTitle>
-          <CardDescription>Puzzle başlatma, ipucu ve coin hesabı.</CardDescription>
+          <CardDescription>Puzzle start, hints and coin calculation.</CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
             <TextField
               control={form.control}
               name="max_hints_per_puzzle"
-              label="Puzzle başına en fazla ipucu"
+              label="Max hints per puzzle"
               type="number"
               disabled={disabled}
-              description="Uygulamada da MAX_HINTS_PER_PUZZLE sabiti var; uygulama get_game_config()'ten okuyana kadar ikisini birlikte değiştir."
+              description="The app also has a MAX_HINTS_PER_PUZZLE constant; change both together until the app reads it from get_game_config()."
             />
             <TextField
               control={form.control}
               name="attempt_idle_seconds"
-              label="Denemenin boşta kalma süresi (sn)"
+              label="Attempt idle timeout (s)"
               type="number"
               disabled={disabled}
-              description="Bu kadar süre hamle yapılmayan başlatılmış deneme 'süresi doldu' olur."
+              description="A started attempt with no move for this long becomes 'expired'."
             />
-            <TextField control={form.control} name="coin_base" label="Coin tabanı" type="number" disabled={disabled} description="coin = taban × zorluk × isabet × süre × seri" />
+            <TextField control={form.control} name="coin_base" label="Coin base" type="number" disabled={disabled} description="coins = base × difficulty × accuracy × time × streak" />
             <TextField
               control={form.control}
               name="pick_window_step"
-              label="Puzzle seçim penceresi (± rating)"
+              label="Puzzle pick window (± rating)"
               type="number"
               disabled={disabled}
-              description="Uygun puzzle yoksa pencere bu adımla genişler."
+              description="If no suitable puzzle is found, the window widens by this step."
             />
           </FieldGroup>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Başlangıç rating&apos;leri</CardTitle>
-          <CardDescription>Onboarding&apos;de seçilen seviyeye göre ilk rating. Var olan oyuncular etkilenmez.</CardDescription>
+          <CardTitle>Starting ratings</CardTitle>
+          <CardDescription>Initial rating based on the level chosen during onboarding. Existing players are not affected.</CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
@@ -73,10 +73,10 @@ export function SettingsFormCard({ values, editable }: { values: SettingsInput; 
       {editable && (
         <div className="flex justify-end gap-2 lg:col-span-2">
           <Button type="button" variant="ghost" disabled={!form.formState.isDirty || pending} onClick={() => form.reset()}>
-            Geri al
+            Revert
           </Button>
           <Button type="submit" disabled={!form.formState.isDirty || pending}>
-            {pending && <Spinner />} Kaydet
+            {pending && <Spinner />} Save
           </Button>
         </div>
       )}

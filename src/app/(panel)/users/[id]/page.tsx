@@ -20,7 +20,7 @@ import { START_LEVEL_LABELS } from "@/lib/labels";
 import { str } from "@/lib/search-params";
 import { getUser } from "@/lib/users/queries";
 
-export const metadata: Metadata = { title: "Kullanıcı" };
+export const metadata: Metadata = { title: "User" };
 
 const TABS = ["progress", "attempts", "coins", "guesses", "achievements", "actions"] as const;
 
@@ -55,45 +55,45 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-2">
-            {profile.display_name ?? "(adsız)"} <UserBadges auth={auth} bannedAt={user.ban?.banned_at ?? null} />
+            {profile.display_name ?? "(unnamed)"} <UserBadges auth={auth} bannedAt={user.ban?.banned_at ?? null} />
           </span>
         }
         description={
           <>
             <span className="font-mono">{profile.id}</span>
-            {auth?.email ? ` · ${auth.email}` : ""} · kayıt {fmtDateTime(profile.created_at)}
-            {auth?.lastSignInAt ? ` · son giriş ${fmtDateTime(auth.lastSignInAt)}` : ""}
+            {auth?.email ? ` · ${auth.email}` : ""} · joined {fmtDateTime(profile.created_at)}
+            {auth?.lastSignInAt ? ` · last sign-in ${fmtDateTime(auth.lastSignInAt)}` : ""}
           </>
         }
         actions={
           <Button variant="outline" render={<Link href={`/audit?target=${profile.id}`} />}>
-            <ScrollTextIcon /> Audit kayıtları
+            <ScrollTextIcon /> Audit entries
           </Button>
         }
       />
       {banned && (
         <p className="text-sm text-destructive">
-          Engelli{user.ban?.banned_at ? ` (${fmtDateTime(user.ban.banned_at)}${user.ban.ban_reason ? `: ${user.ban.ban_reason}` : ""})` : ""}.
+          Banned{user.ban?.banned_at ? ` (${fmtDateTime(user.ban.banned_at)}${user.ban.ban_reason ? `: ${user.ban.ban_reason}` : ""})` : ""}.
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Rating" value={rating ? Math.round(rating.rating) : "—"} hint={rating ? `RD ${Math.round(rating.rd)}` : undefined} />
-        <Stat label="Başlangıç seviyesi" value={profile.start_level ? START_LEVEL_LABELS[profile.start_level] : "—"} />
-        <Stat label="Coin bakiyesi" value={fmtNumber(balance)} hint={`toplam kazanılan ${fmtNumber(earned)}`} />
-        <Stat label="Temiz seri" value={streak?.current_clean_streak ?? 0} hint={`en iyi ${streak?.best_clean_streak ?? 0}`} />
-        <Stat label="Çözülen puzzle" value={fmtNumber(solved)} hint={finished ? `%${Math.round((solved / finished) * 100)} başarı` : undefined} />
-        <Stat label="Başarım" value={user.achievements.length} />
+        <Stat label="Start level" value={profile.start_level ? START_LEVEL_LABELS[profile.start_level] : "—"} />
+        <Stat label="Coin balance" value={fmtNumber(balance)} hint={`${fmtNumber(earned)} earned in total`} />
+        <Stat label="Clean streak" value={streak?.current_clean_streak ?? 0} hint={`best ${streak?.best_clean_streak ?? 0}`} />
+        <Stat label="Puzzles solved" value={fmtNumber(solved)} hint={finished ? `${Math.round((solved / finished) * 100)}% success` : undefined} />
+        <Stat label="Achievements" value={user.achievements.length} />
       </div>
 
       <Tabs defaultValue={defaultTab}>
         <TabsList className="flex-wrap">
-          <TabsTrigger value="progress">İlerleme</TabsTrigger>
-          <TabsTrigger value="attempts">Denemeler ({user.attempts.length})</TabsTrigger>
-          <TabsTrigger value="coins">Coin geçmişi ({user.ledger.length})</TabsTrigger>
-          <TabsTrigger value="guesses">Tahminler ({user.guesses.length})</TabsTrigger>
-          <TabsTrigger value="achievements">Başarımlar ({user.achievements.length})</TabsTrigger>
-          <TabsTrigger value="actions">İşlemler</TabsTrigger>
+          <TabsTrigger value="progress">Progress</TabsTrigger>
+          <TabsTrigger value="attempts">Attempts ({user.attempts.length})</TabsTrigger>
+          <TabsTrigger value="coins">Coin history ({user.ledger.length})</TabsTrigger>
+          <TabsTrigger value="guesses">Guesses ({user.guesses.length})</TabsTrigger>
+          <TabsTrigger value="achievements">Achievements ({user.achievements.length})</TabsTrigger>
+          <TabsTrigger value="actions">Actions</TabsTrigger>
         </TabsList>
 
         <TabsContent value="progress" className="mt-4">
@@ -102,10 +102,10 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
               <TableHeader>
                 <TableRow>
                   <TableHead>Section</TableHead>
-                  <TableHead className="w-64">Açılan kare</TableHead>
-                  <TableHead>Tablo</TableHead>
-                  <TableHead>Tahmin</TableHead>
-                  <TableHead>Kare sırası (tile_order)</TableHead>
+                  <TableHead className="w-64">Tiles revealed</TableHead>
+                  <TableHead>Painting</TableHead>
+                  <TableHead>Guesses</TableHead>
+                  <TableHead>Tile order (tile_order)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -115,11 +115,11 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
                       <Link className="hover:underline" href={`/sections/${s.id}`}>
                         {s.order_index}. {s.title}
                       </Link>{" "}
-                      {!s.is_active && <Badge variant="outline">pasif</Badge>}
+                      {!s.is_active && <Badge variant="outline">inactive</Badge>}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Progress value={s.chapters ? (s.completed / s.chapters) * 100 : 0} className="w-32" aria-label="Açılan kare oranı" />
+                        <Progress value={s.chapters ? (s.completed / s.chapters) * 100 : 0} className="w-32" aria-label="Share of tiles revealed" />
                         <span className="tabular-nums text-sm">
                           {s.completed}/{s.chapters}
                         </span>
@@ -127,15 +127,15 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
                     </TableCell>
                     <TableCell>
                       {s.state?.guessed_correctly ? (
-                        <Badge>Bildi {s.state.guessed_at ? fmtDateTime(s.state.guessed_at) : ""}</Badge>
+                        <Badge>Guessed {s.state.guessed_at ? fmtDateTime(s.state.guessed_at) : ""}</Badge>
                       ) : s.state ? (
-                        <Badge variant="outline">Bilmedi</Badge>
+                        <Badge variant="outline">Not guessed</Badge>
                       ) : (
-                        <span className="text-muted-foreground">girmedi</span>
+                        <span className="text-muted-foreground">not started</span>
                       )}
                     </TableCell>
                     <TableCell className="tabular-nums">
-                      {s.guesses} deneme{s.state ? ` · ${s.state.guesses_left} hak` : ""}
+                      {s.guesses} {s.guesses === 1 ? "attempt" : "attempts"}{s.state ? ` · ${s.state.guesses_left} left` : ""}
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">{s.state ? s.state.tile_order.join(" ") : "—"}</TableCell>
                   </TableRow>
@@ -144,7 +144,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
             </Table>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Tamamlanan k. adım, oyuncunun tile_order[k] karesini açar. Adımlar sırayla oynanır.
+            Completing chapter k reveals the player&apos;s tile_order[k] tile. Chapters are played in order.
           </p>
         </TabsContent>
 
@@ -159,15 +159,15 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
         </TabsContent>
         <TabsContent value="achievements" className="mt-4">
           {user.achievements.length === 0 ? (
-            <EmptyState title="Başarım yok" />
+            <EmptyState title="No achievements" />
           ) : (
             <div className="overflow-hidden rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Başarım</TableHead>
-                    <TableHead>Kazanma</TableHead>
-                    <TableHead className="text-right">Ödül</TableHead>
+                    <TableHead>Achievement</TableHead>
+                    <TableHead>Earned</TableHead>
+                    <TableHead className="text-right">Reward</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

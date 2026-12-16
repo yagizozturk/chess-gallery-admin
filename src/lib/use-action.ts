@@ -21,7 +21,7 @@ export function useAction() {
           try {
             const result = await action();
             if (result.ok) {
-              toast.success(result.message ?? options.success ?? "Kaydedildi");
+              toast.success(result.message ?? options.success ?? "Saved");
               options.onSuccess?.(result.data);
               if (options.refresh !== false) router.refresh();
               resolve(true);
@@ -30,7 +30,7 @@ export function useAction() {
               resolve(false);
             }
           } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Beklenmeyen hata");
+            toast.error(error instanceof Error ? error.message : "Unexpected error");
             resolve(false);
           }
         });

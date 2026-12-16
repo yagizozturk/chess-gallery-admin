@@ -20,7 +20,7 @@ Her ekrandan sonra `lint`, `typecheck` ve `build` geçti, sonra commit atıldı.
 | Önerilen migration'lar | `/migrations` | `supabase-proposals/` dosyaları, uygulanıp uygulanmadıkları ve ne işe yaradıkları. |
 
 Ortak altyapı:
-- **Menü ve tema:** sidebar-07 menüsü, açık/koyu tema, Türkçe arayüz.
+- **Menü ve tema:** sidebar-07 menüsü, açık/koyu tema, İngilizce arayüz.
 - **Tablolar ve formlar:** shadcn DataTable (sıralama, sayfalama, filtre), react-hook-form + zod formları.
 - **Kullanıcıya geri bildirim:** silmeden önce onay penceresi, toast'lar, boş/yükleniyor/hata durumları.
 

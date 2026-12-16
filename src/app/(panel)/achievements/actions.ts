@@ -20,17 +20,17 @@ function revalidateAchievements(id?: string, userId?: string) {
 
 async function getAchievement(id: string) {
   const row = must(await adminDb().from("achievements").select("*").eq("id", id).maybeSingle());
-  if (!row) throw new UserError("Başarım bulunamadı.");
+  if (!row) throw new UserError("Achievement not found.");
   return row;
 }
 
 export const createAchievement = adminAction(NewAchievement, async (input, admin) => {
   const { data } = await adminDb().from("achievements").select("id").eq("slug", input.slug).maybeSingle();
-  if (data) throw new UserError(`"${input.slug}" slug'ı zaten var.`);
+  if (data) throw new UserError(`Slug "${input.slug}" already exists.`);
   const row = must(await adminDb().from("achievements").insert(input).select("id").single())!;
   await audit(admin, { action: "achievement.create", targetType: "achievement", targetId: row.id, after: input });
   revalidateAchievements();
-  return { ok: true, data: row.id, message: "Başarım eklendi" };
+  return { ok: true, data: row.id, message: "Achievement added" };
 });
 
 /** Title, description and coin reward; the slug stays (the game finds achievements and the app translates them by slug). */
@@ -48,25 +48,25 @@ export const updateAchievement = adminAction(AchievementFields.extend({ id: Id }
 });
 
 /** Only achievements without a game rule; earners lose it (player_achievements cascades), their coins stay. */
-export const deleteAchievement = adminAction(z.object({ id: Id, reason: z.string().trim().min(3, "Sebep gerekli").max(500) }), async ({ id, reason }, admin) => {
+export const deleteAchievement = adminAction(z.object({ id: Id, reason: z.string().trim().min(3, "Reason is required").max(500) }), async ({ id, reason }, admin) => {
   const before = await getAchievement(id);
-  if (before.slug in BUILT_IN_ACHIEVEMENTS) throw new UserError("Oyunun verdiği başarımlar silinemez.");
+  if (before.slug in BUILT_IN_ACHIEVEMENTS) throw new UserError("Achievements granted by the game cannot be deleted.");
   const { count } = await adminDb().from("player_achievements").select("user_id", { count: "exact", head: true }).eq("achievement_id", id);
   must(await adminDb().from("achievements").delete().eq("id", id));
   await audit(admin, { action: "achievement.delete", targetType: "achievement", targetId: id, reason, before: { ...before, earners: count ?? 0 } });
   revalidateAchievements();
-  return { ok: true, message: "Başarım silindi" };
+  return { ok: true, message: "Achievement deleted" };
 });
 
 /** Gives the achievement to a player like the game does: once, and its coin reward goes to the ledger (reason achievement). */
 export const grantAchievement = adminAction(
-  z.object({ id: Id, player: z.string().trim().min(1, "Oyuncu gerekli"), reason: z.string().trim().min(3, "Sebep gerekli").max(500), payCoins: z.boolean() }),
+  z.object({ id: Id, player: z.string().trim().min(1, "Player is required"), reason: z.string().trim().min(3, "Reason is required").max(500), payCoins: z.boolean() }),
   async ({ id, player, reason, payCoins }, admin) => {
     const achievement = await getAchievement(id);
     const target = await findPlayer(player);
-    if (!target) throw new UserError("Oyuncu bulunamadı (profil id'si ya da tam görünen ad gir).");
+    if (!target) throw new UserError("Player not found (enter a profile id or the exact display name).");
     const { error } = await adminDb().from("player_achievements").insert({ user_id: target.id, achievement_id: id });
-    if (error?.code === "23505") throw new UserError(`${target.display_name ?? target.id} bu başarımı zaten kazanmış.`);
+    if (error?.code === "23505") throw new UserError(`${target.display_name ?? target.id} has already earned this achievement.`);
     if (error) throw error;
     const coins = payCoins ? achievement.coin_reward : 0;
     if (coins > 0) {
@@ -80,17 +80,17 @@ export const grantAchievement = adminAction(
       after: { achievement: achievement.slug, coins },
     });
     revalidateAchievements(id, target.id);
-    return { ok: true, message: `${target.display_name ?? "Oyuncu"} başarımı aldı${coins ? ` (+${coins} coin)` : ""}` };
+    return { ok: true, message: `${target.display_name ?? "Player"} received the achievement${coins ? ` (+${coins} coins)` : ""}` };
   },
 );
 
 /** Takes the achievement back; coins already paid stay (adjust them from the player's page if needed). */
 export const revokeAchievement = adminAction(
-  z.object({ id: Id, userId: Id, reason: z.string().trim().min(3, "Sebep gerekli").max(500) }),
+  z.object({ id: Id, userId: Id, reason: z.string().trim().min(3, "Reason is required").max(500) }),
   async ({ id, userId, reason }, admin) => {
     const achievement = await getAchievement(id);
     const { data } = await adminDb().from("player_achievements").delete().eq("achievement_id", id).eq("user_id", userId).select("earned_at");
-    if (!data?.length) throw new UserError("Oyuncu bu başarıma sahip değil.");
+    if (!data?.length) throw new UserError("The player does not have this achievement.");
     await audit(admin, {
       action: "achievement.revoke",
       targetType: "user",
@@ -99,6 +99,6 @@ export const revokeAchievement = adminAction(
       before: { achievement: achievement.slug, earned_at: data[0]!.earned_at },
     });
     revalidateAchievements(id, userId);
-    return { ok: true, message: "Başarım geri alındı (coin'ler geri alınmadı)" };
+    return { ok: true, message: "Achievement revoked (coins were not taken back)" };
   },
 );

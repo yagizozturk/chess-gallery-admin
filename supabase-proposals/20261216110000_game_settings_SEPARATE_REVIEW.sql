@@ -46,11 +46,11 @@ revoke all on table public.game_settings from anon, authenticated;
 grant select, insert, update, delete on table public.game_settings to service_role;
 
 insert into public.game_settings (key, value, description) values
-  ('max_hints_per_puzzle', '2', 'Bir puzzle''da alınabilecek en fazla ipucu (uygulamadaki MAX_HINTS_PER_PUZZLE ile aynı tutulmalı).'),
-  ('attempt_idle_seconds', '600', 'Hamle yapılmayan başlatılmış denemenin süresi dolma eşiği (saniye).'),
-  ('coin_base', '10', 'Puzzle coin formülünün tabanı (coin = taban × zorluk × isabet × süre × seri).'),
-  ('pick_window_step', '150', 'Puzzle seçiminde oyuncu rating''i etrafındaki pencere adımı (±).'),
-  ('start_ratings', '{"beginner": 800, "easy": 1100, "medium": 1400, "hard": 1700, "expert": 2000}', 'Onboarding seviyesine göre başlangıç rating''i.')
+  ('max_hints_per_puzzle', '2', 'Maximum hints per puzzle (keep in sync with MAX_HINTS_PER_PUZZLE in the app).'),
+  ('attempt_idle_seconds', '600', 'Seconds without a move before a started attempt expires.'),
+  ('coin_base', '10', 'Base of the puzzle coin formula (coins = base × difficulty × accuracy × time × streak).'),
+  ('pick_window_step', '150', 'Window step (±) around the player rating when picking a puzzle.'),
+  ('start_ratings', '{"beginner": 800, "easy": 1100, "medium": 1400, "hard": 1700, "expert": 2000}', 'Starting rating per onboarding level.')
 on conflict (key) do nothing;
 
 -- -----------------------------------------------------------------------------

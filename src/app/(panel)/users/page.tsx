@@ -8,7 +8,7 @@ import { fmtNumber } from "@/lib/format";
 import { pageOf, sortOf, str } from "@/lib/search-params";
 import { listUsers, USER_SORTS } from "@/lib/users/queries";
 
-export const metadata: Metadata = { title: "Kullanıcılar" };
+export const metadata: Metadata = { title: "Users" };
 
 const PAGE_SIZE = 50;
 const STATUSES = ["banned", "anonymous", "linked", "not_onboarded"] as const;
@@ -25,26 +25,26 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
   return (
     <>
       <PageHeader
-        title="Kullanıcılar"
-        description={`${fmtNumber(total)} oyuncu${showAdmins ? " (adminler dahil)" : ", adminler gizli"}. Oyuncular anonim giriş yapar; Apple ile bağlayanlar "bağlı" görünür.`}
+        title="Users"
+        description={`${fmtNumber(total)} players${showAdmins ? " (admins included)" : ", admins hidden"}. Players sign in anonymously; those who link Apple show as "linked".`}
       />
       <UsersTable
         rows={rows}
         server={{ page, pageSize: PAGE_SIZE, total, sort: sort.raw }}
         toolbar={
           <>
-            <UrlSearch placeholder="Görünen ad ya da kullanıcı id'si…" />
+            <UrlSearch placeholder="Display name or user id…" />
             <UrlSelect
               name="status"
-              label="Durum"
+              label="Status"
               options={[
-                { value: "banned", label: "Engelli" },
-                { value: "anonymous", label: "Anonim" },
-                { value: "linked", label: "Hesap bağlı" },
-                { value: "not_onboarded", label: "Onboarding yok" },
+                { value: "banned", label: "Banned" },
+                { value: "anonymous", label: "Anonymous" },
+                { value: "linked", label: "Linked account" },
+                { value: "not_onboarded", label: "Not onboarded" },
               ]}
             />
-            <UrlSelect name="admins" label="Adminler" allLabel="Gizli" options={[{ value: "show", label: "Göster" }]} />
+            <UrlSelect name="admins" label="Admins" allLabel="Hidden" options={[{ value: "show", label: "Show" }]} />
             <ClearFilters names={["q", "status", "admins"]} />
           </>
         }

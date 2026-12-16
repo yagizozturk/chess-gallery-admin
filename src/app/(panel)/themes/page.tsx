@@ -11,7 +11,7 @@ import { fmtNumber } from "@/lib/format";
 import { PUZZLE_TYPE_LABELS, PUZZLE_TYPES } from "@/lib/labels";
 import { adminDb } from "@/lib/supabase/admin";
 
-export const metadata: Metadata = { title: "Temalar ve tipler" };
+export const metadata: Metadata = { title: "Themes & types" };
 
 async function typeStats() {
   const db = adminDb();
@@ -45,16 +45,16 @@ export default async function ThemesPage() {
   return (
     <>
       <PageHeader
-        title="Temalar ve puzzle tipleri"
-        description={`${fmtNumber(themes.length)} tema, ${categories.length} kategori${unused ? `, ${unused} kullanılmıyor` : ""}. Puzzle ekranı puzzle'ın en ağır temasını gösterir.`}
+        title="Themes and puzzle types"
+        description={`${fmtNumber(themes.length)} themes, ${categories.length} categories${unused ? `, ${unused} unused` : ""}. The puzzle screen shows the puzzle's highest-weighted theme.`}
       />
       <ThemesTable themes={themes} categories={categories} />
 
       <Card>
         <CardHeader>
-          <CardTitle>Puzzle tipleri</CardTitle>
+          <CardTitle>Puzzle types</CardTitle>
           <CardDescription>
-            <code>puzzle_type</code> enum&apos;u (şemada sabit, buradan değiştirilemez). Adım tipi haritadaki ikonu belirler; oyun puzzle seçerken tipe bakmaz.
+            The <code>puzzle_type</code> enum (fixed in the schema, can&apos;t be changed here). A chapter&apos;s type sets its icon on the map; the game ignores type when picking puzzles.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -62,10 +62,10 @@ export default async function ThemesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tip</TableHead>
-                  <TableHead>Değer</TableHead>
-                  <TableHead className="text-right">Puzzle (aktif)</TableHead>
-                  <TableHead className="text-right">Adım (aktif section&apos;larda)</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Value</TableHead>
+                  <TableHead className="text-right">Puzzles (active)</TableHead>
+                  <TableHead className="text-right">Chapters (in active sections)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

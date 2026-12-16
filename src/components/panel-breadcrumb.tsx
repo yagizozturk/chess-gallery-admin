@@ -14,7 +14,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-const LABELS: Record<string, string> = { new: "Yeni", import: "İçe aktar", edit: "Düzenle" };
+const LABELS: Record<string, string> = { new: "New", import: "Import", edit: "Edit" };
 
 function labelFor(segment: string, href: string): string {
   for (const group of NAV_GROUPS) {

@@ -13,7 +13,7 @@ import { ADMIN_ROLE } from "@/lib/roles";
 import { adminDb, adminDbUntyped } from "@/lib/supabase/admin";
 
 const Id = z.uuid();
-const Reason = z.string().trim().min(3, "Sebep gerekli").max(500);
+const Reason = z.string().trim().min(3, "Reason is required").max(500);
 
 function revalidateUser(id: string) {
   revalidatePath("/users");
@@ -24,22 +24,22 @@ function revalidateUser(id: string) {
 
 async function mustProfile(id: string) {
   const profile = must(await adminDb().from("profiles").select("id, display_name").eq("id", id).maybeSingle());
-  if (!profile) throw new UserError("Kullanıcı bulunamadı.");
+  if (!profile) throw new UserError("User not found.");
   return profile;
 }
 
 /** Manual coins: a ledger row with reason admin_adjustment (needs the coin-adjustment migration). The balance cannot go below 0. */
 export const adjustCoins = adminAction(
-  z.object({ userId: Id, amount: z.coerce.number().int("Tam sayı").refine((v) => v !== 0, "0 olamaz").refine((v) => Math.abs(v) <= 1_000_000, "Çok büyük"), reason: Reason }),
+  z.object({ userId: Id, amount: z.coerce.number().int("Must be a whole number").refine((v) => v !== 0, "Cannot be 0").refine((v) => Math.abs(v) <= 1_000_000, "Too large"), reason: Reason }),
   async ({ userId, amount, reason }, admin) => {
-    if (!(await getFeatures()).coinAdjustment) throw new UserError("Coin düzeltmesi için 20261216100100_admin_coin_adjustment.sql migration'ı gerekli.");
+    if (!(await getFeatures()).coinAdjustment) throw new UserError("Coin adjustment requires the 20261216100100_admin_coin_adjustment.sql migration.");
     await mustProfile(userId);
     const before = await balanceOf(userId);
-    if (before + amount < 0) throw new UserError(`Bakiye eksiye düşemez (şu an ${before}).`);
+    if (before + amount < 0) throw new UserError(`Balance cannot go below 0 (currently ${before}).`);
     await addLedgerEntry({ userId, amount, reason: "admin_adjustment", note: reason, adminId: admin.id });
     await audit(admin, { action: "user.coin_adjust", targetType: "user", targetId: userId, reason, before: { balance: before }, after: { balance: before + amount, amount } });
     revalidateUser(userId);
-    return { ok: true, message: `Bakiye ${before} → ${before + amount}` };
+    return { ok: true, message: `Balance ${before} → ${before + amount}` };
   },
 );
 
@@ -53,7 +53,7 @@ export const resetProgress = adminAction(z.object({ userId: Id, sectionId: Id.nu
   let chapterIds: string[] | null = null;
   if (sectionId) {
     chapterIds = (await fetchAll<{ id: string }>((a, b) => db.from("chapters").select("id").eq("section_id", sectionId).range(a, b))).map((c) => c.id);
-    if (!chapterIds.length) throw new UserError("Section'da adım yok.");
+    if (!chapterIds.length) throw new UserError("Section has no chapters.");
   }
   let progressQuery = db.from("player_progress").delete().eq("user_id", userId);
   let openQuery = db.from("puzzle_attempts").delete().eq("user_id", userId).eq("status", "started");
@@ -70,28 +70,28 @@ export const resetProgress = adminAction(z.object({ userId: Id, sectionId: Id.nu
   const counts = { progress: progress.length, openAttempts: open.length, sectionStates: states.length };
   await audit(admin, { action: "user.progress_reset", targetType: "user", targetId: userId, reason, before: { sectionId: sectionId ?? "all", ...counts } });
   revalidateUser(userId);
-  return { ok: true, message: `Sıfırlandı: ${counts.progress} adım, ${counts.sectionStates} section durumu, ${counts.openAttempts} açık deneme` };
+  return { ok: true, message: `Reset: ${counts.progress} chapters, ${counts.sectionStates} section states, ${counts.openAttempts} open attempts` };
 });
 
 export const setAdmin = adminAction(z.object({ userId: Id, admin: z.boolean(), reason: Reason }), async ({ userId, admin: makeAdmin, reason }, admin) => {
-  if (userId === admin.id && !makeAdmin) throw new UserError("Kendi admin yetkini kaldıramazsın.");
+  if (userId === admin.id && !makeAdmin) throw new UserError("You cannot revoke your own admin role.");
   const { data, error } = await adminDb().auth.admin.getUserById(userId);
-  if (error || !data.user) throw new UserError("Auth kullanıcısı bulunamadı.");
-  if (makeAdmin && data.user.is_anonymous) throw new UserError("Anonim hesap admin yapılamaz (e-postası yok, panele giremez).");
+  if (error || !data.user) throw new UserError("Auth user not found.");
+  if (makeAdmin && data.user.is_anonymous) throw new UserError("An anonymous account cannot be made admin (no email, cannot sign in to the panel).");
   // GoTrue merges app_metadata, so a removed key would stay: set role to null instead.
   const { error: updateError } = await adminDb().auth.admin.updateUserById(userId, { app_metadata: { role: makeAdmin ? ADMIN_ROLE : null } });
   if (updateError) throw updateError;
   await audit(admin, { action: makeAdmin ? "user.admin_grant" : "user.admin_revoke", targetType: "user", targetId: userId, reason, before: { role: data.user.app_metadata?.role ?? null } });
   revalidateUser(userId);
-  return { ok: true, message: makeAdmin ? "Admin yapıldı" : "Admin yetkisi kaldırıldı" };
+  return { ok: true, message: makeAdmin ? "Made admin" : "Admin role revoked" };
 });
 
 /** Auth ban (no new sign-in / token refresh) and, with the ban migration, profiles.banned_at (RPCs refuse, leaderboards hide). */
 export const banUser = adminAction(z.object({ userId: Id, reason: Reason }), async ({ userId, reason }, admin) => {
-  if (userId === admin.id) throw new UserError("Kendini engelleyemezsin.");
+  if (userId === admin.id) throw new UserError("You cannot ban yourself.");
   const info = await getAuthInfo(userId);
-  if (!info) throw new UserError("Auth kullanıcısı bulunamadı.");
-  if (info.isAdmin) throw new UserError("Önce admin yetkisini kaldır.");
+  if (!info) throw new UserError("Auth user not found.");
+  if (info.isAdmin) throw new UserError("Revoke the admin role first.");
   const { error } = await adminDb().auth.admin.updateUserById(userId, { ban_duration: "876000h" });
   if (error) throw error;
   const features = await getFeatures();
@@ -100,7 +100,7 @@ export const banUser = adminAction(z.object({ userId: Id, reason: Reason }), asy
   revalidateUser(userId);
   return {
     ok: true,
-    message: features.ban ? "Engellendi" : "Giriş engellendi (oturumu açık cihaz, token süresi dolana kadar oynayabilir; ban migration'ı bunu kapatır)",
+    message: features.ban ? "Banned" : "Sign-in blocked (a device with an open session can keep playing until its token expires; the ban migration closes this gap)",
   };
 });
 
@@ -110,18 +110,18 @@ export const unbanUser = adminAction(z.object({ userId: Id, reason: Reason }), a
   if ((await getFeatures()).ban) must(await adminDbUntyped().from("profiles").update({ banned_at: null, ban_reason: null }).eq("id", userId));
   await audit(admin, { action: "user.unban", targetType: "user", targetId: userId, reason });
   revalidateUser(userId);
-  return { ok: true, message: "Engel kaldırıldı" };
+  return { ok: true, message: "Unbanned" };
 });
 
 export const renameUser = adminAction(
-  z.object({ userId: Id, name: z.string().trim().min(1, "Ad gerekli").max(40, "En fazla 40 karakter"), reason: Reason }),
+  z.object({ userId: Id, name: z.string().trim().min(1, "Name is required").max(40, "At most 40 characters"), reason: Reason }),
   async ({ userId, name, reason }, admin) => {
     const before = await mustProfile(userId);
     const { error } = await adminDb().from("profiles").update({ display_name: name }).eq("id", userId);
-    if (error?.code === "23505") throw new UserError(`"${name}" adı başka bir oyuncuda.`);
+    if (error?.code === "23505") throw new UserError(`Another player already has the name "${name}".`);
     if (error) throw error;
     await audit(admin, { action: "user.rename", targetType: "user", targetId: userId, reason, before: { display_name: before.display_name }, after: { display_name: name } });
     revalidateUser(userId);
-    return { ok: true, message: "Ad değiştirildi" };
+    return { ok: true, message: "Name changed" };
   },
 );

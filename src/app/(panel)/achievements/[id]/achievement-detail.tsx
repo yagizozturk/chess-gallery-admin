@@ -28,19 +28,19 @@ export function AchievementHeaderActions({ achievement, builtIn }: { achievement
   return (
     <>
       <Button variant="outline" onClick={() => setEditing(true)}>
-        <PencilIcon /> Düzenle
+        <PencilIcon /> Edit
       </Button>
       {!builtIn && (
         <ConfirmAction
           trigger={
             <>
-              <Trash2Icon /> Sil
+              <Trash2Icon /> Delete
             </>
           }
           triggerVariant="destructive"
-          title="Başarım silinsin mi?"
-          description="Kazananlardan da kalkar. Ödenmiş coin'ler ledger'da kalır."
-          confirmLabel="Sil"
+          title="Delete achievement?"
+          description="It is also removed from players who earned it. Coins already paid stay in the ledger."
+          confirmLabel="Delete"
           requireReason
           action={(reason) => deleteAchievement({ id: achievement.id, reason })}
           onDone={() => router.push("/achievements")}
@@ -59,8 +59,8 @@ export function GrantCard({ id, coinReward }: { id: string; coinReward: number }
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Elle ver</CardTitle>
-        <CardDescription>Audit log&apos;a yazılır. Oyuncu bu başarımı zaten kazanmışsa verilmez.</CardDescription>
+        <CardTitle>Grant manually</CardTitle>
+        <CardDescription>Written to the audit log. Not granted if the player has already earned this achievement.</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -77,23 +77,23 @@ export function GrantCard({ id, coinReward }: { id: string; coinReward: number }
         >
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="player">Oyuncu</FieldLabel>
-              <Input id="player" value={player} onChange={(e) => setPlayer(e.target.value)} placeholder="Görünen ad ya da kullanıcı id'si" />
+              <FieldLabel htmlFor="player">Player</FieldLabel>
+              <Input id="player" value={player} onChange={(e) => setPlayer(e.target.value)} placeholder="Display name or user id" />
             </Field>
             <Field>
-              <FieldLabel htmlFor="reason">Sebep</FieldLabel>
+              <FieldLabel htmlFor="reason">Reason</FieldLabel>
               <Textarea id="reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
             </Field>
             <Field orientation="horizontal">
               <Checkbox id="pay" checked={payCoins} onCheckedChange={(v) => setPayCoins(v === true)} disabled={coinReward === 0} />
               <div>
-                <FieldLabel htmlFor="pay">Coin ödülünü de öde ({coinReward})</FieldLabel>
-                <FieldDescription>Ledger&apos;a &apos;achievement&apos; sebebiyle yazılır.</FieldDescription>
+                <FieldLabel htmlFor="pay">Also pay the coin reward ({coinReward})</FieldLabel>
+                <FieldDescription>Written to the ledger with reason &apos;achievement&apos;.</FieldDescription>
               </div>
             </Field>
           </FieldGroup>
           <Button type="submit" className="self-end" disabled={pending || !player.trim() || reason.trim().length < 3}>
-            {pending && <Spinner />} Ver
+            {pending && <Spinner />} Grant
           </Button>
         </form>
       </CardContent>
@@ -105,14 +105,14 @@ export function EarnersTable({ id, earners }: { id: string; earners: Earner[] })
   const columns: ColumnDef<Earner>[] = [
     {
       accessorKey: "display_name",
-      header: "Oyuncu",
+      header: "Player",
       cell: ({ row }) => (
         <Link className="hover:underline" href={`/users/${row.original.user_id}`}>
           {row.original.display_name ?? <span className="font-mono text-xs">{row.original.user_id}</span>}
         </Link>
       ),
     },
-    { accessorKey: "earned_at", header: "Kazanma", cell: ({ row }) => fmtDateTime(row.original.earned_at) },
+    { accessorKey: "earned_at", header: "Earned", cell: ({ row }) => fmtDateTime(row.original.earned_at) },
     {
       id: "actions",
       enableSorting: false,
@@ -121,14 +121,14 @@ export function EarnersTable({ id, earners }: { id: string; earners: Earner[] })
           <ConfirmAction
             trigger={
               <>
-                <UndoIcon /> Geri al
+                <UndoIcon /> Revoke
               </>
             }
             triggerVariant="ghost"
             triggerSize="sm"
-            title="Başarım geri alınsın mı?"
-            description="Ödenmiş coin geri alınmaz; gerekirse oyuncunun sayfasından coin düzeltmesi yap."
-            confirmLabel="Geri al"
+            title="Revoke achievement?"
+            description="Coins already paid are not taken back; adjust coins from the player's page if needed."
+            confirmLabel="Revoke"
             requireReason
             action={(reason) => revokeAchievement({ id, userId: row.original.user_id, reason })}
           />
@@ -137,6 +137,6 @@ export function EarnersTable({ id, earners }: { id: string; earners: Earner[] })
     },
   ];
   return (
-    <DataTable columns={columns} data={earners} searchPlaceholder="Oyuncu ara…" emptyText="Henüz kimse kazanmadı." initialSorting={[{ id: "earned_at", desc: true }]} />
+    <DataTable columns={columns} data={earners} searchPlaceholder="Search players…" emptyText="No one has earned it yet." initialSorting={[{ id: "earned_at", desc: true }]} />
   );
 }

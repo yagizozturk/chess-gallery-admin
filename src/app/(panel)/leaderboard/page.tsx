@@ -9,10 +9,10 @@ import { getLeaderboard, leaderboardWeeks } from "@/lib/leaderboard";
 import { str } from "@/lib/search-params";
 import { addDays, istanbulDayStart, istanbulWeekStart } from "@/lib/time";
 
-export const metadata: Metadata = { title: "Sıralama" };
+export const metadata: Metadata = { title: "Leaderboard" };
 
 const weekLabel = (w: string, current: string) =>
-  `${fmtDate(istanbulDayStart(w).toISOString())} – ${fmtDate(istanbulDayStart(addDays(w, 6)).toISOString())}${w === current ? " (bu hafta)" : ""}`;
+  `${fmtDate(istanbulDayStart(w).toISOString())} – ${fmtDate(istanbulDayStart(addDays(w, 6)).toISOString())}${w === current ? " (this week)" : ""}`;
 
 export default async function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
   await requireAdmin();
@@ -27,20 +27,20 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
   return (
     <>
       <PageHeader
-        title="Sıralama"
-        description={`${period === "all" ? "Tüm zamanlar" : weekLabel(week, current)}: ${fmtNumber(players)} oyuncu coin kazandı, ilk 100 gösteriliyor. Oyundaki gibi ledger toplamı; hafta pazartesi 00:00 (İstanbul) başlar. Adminler hariç.`}
+        title="Leaderboard"
+        description={`${period === "all" ? "All time" : weekLabel(week, current)}: ${fmtNumber(players)} players earned coins, showing the top 100. Ledger total as in the game; the week starts Monday 00:00 (Istanbul time). Admins excluded.`}
         actions={
           <>
             <UrlSelect
               name="period"
-              label="Dönem"
+              label="Period"
               fallback="week"
               options={[
-                { value: "week", label: "Haftalık" },
-                { value: "all", label: "Tüm zamanlar" },
+                { value: "week", label: "Weekly" },
+                { value: "all", label: "All time" },
               ]}
             />
-            {period === "week" && <UrlSelect name="week" label="Hafta" fallback={current} options={weeks.map((w) => ({ value: w, label: weekLabel(w, current) }))} />}
+            {period === "week" && <UrlSelect name="week" label="Week" fallback={current} options={weeks.map((w) => ({ value: w, label: weekLabel(w, current) }))} />}
           </>
         }
       />

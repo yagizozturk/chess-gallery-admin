@@ -22,7 +22,7 @@ export function ThemePicker({ themes, value, onChange, disabled }: { themes: The
 
   return (
     <div className="flex flex-col gap-2">
-      {value.length === 0 && <p className="text-sm text-muted-foreground">Tema yok.</p>}
+      {value.length === 0 && <p className="text-sm text-muted-foreground">No themes.</p>}
       <ul className="flex flex-col gap-1">
         {value.map((link, i) => {
           const t = byId.get(link.theme_id);
@@ -31,7 +31,7 @@ export function ThemePicker({ themes, value, onChange, disabled }: { themes: The
               <span className="min-w-0 flex-1 truncate text-sm">
                 {t?.title ?? link.theme_id} <Badge variant="outline">{t?.category ?? "?"}</Badge>
               </span>
-              <span className="text-xs text-muted-foreground">ağırlık</span>
+              <span className="text-xs text-muted-foreground">weight</span>
               <Input
                 className="w-16"
                 type="number"
@@ -41,7 +41,7 @@ export function ThemePicker({ themes, value, onChange, disabled }: { themes: The
                 disabled={disabled}
                 onChange={(e) => onChange(value.map((v, j) => (j === i ? { ...v, weight: e.target.value } : v)))}
               />
-              <Button type="button" size="icon-sm" variant="ghost" aria-label="Temayı çıkar" disabled={disabled} onClick={() => onChange(value.filter((_, j) => j !== i))}>
+              <Button type="button" size="icon-sm" variant="ghost" aria-label="Remove theme" disabled={disabled} onClick={() => onChange(value.filter((_, j) => j !== i))}>
                 <XIcon />
               </Button>
             </li>
@@ -50,13 +50,13 @@ export function ThemePicker({ themes, value, onChange, disabled }: { themes: The
       </ul>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger render={<Button type="button" variant="outline" size="sm" className="self-start" disabled={disabled} />}>
-          <PlusIcon /> Tema ekle
+          <PlusIcon /> Add theme
         </PopoverTrigger>
         <PopoverContent className="w-80 p-0" align="start">
           <Command>
-            <CommandInput placeholder="Tema ara…" />
+            <CommandInput placeholder="Search themes…" />
             <CommandList>
-              <CommandEmpty>Tema bulunamadı.</CommandEmpty>
+              <CommandEmpty>No themes found.</CommandEmpty>
               {[...groups].map(([category, list]) => (
                 <CommandGroup key={category} heading={category}>
                   {list.map((t) => (

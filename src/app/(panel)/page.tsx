@@ -63,17 +63,17 @@ export default async function DashboardPage() {
   ]);
   const today = stats.days.at(-1);
   const tiles = [
-    { label: "Oyuncu", value: stats.players, hint: `${fmtNumber(stats.onboarded)} onboarding'i bitirdi` },
-    { label: "Bugün aktif oyuncu", value: today?.active_players ?? 0, hint: "Bugün denemesi ya da tahmini olan" },
-    { label: "Bugün çözülen puzzle", value: today?.puzzles_solved ?? 0, hint: `${fmtNumber(today?.attempts ?? 0)} deneme bitti` },
-    { label: "Aktif section", value: sections.length, hint: stats.banned ? `${fmtNumber(stats.banned)} engelli oyuncu` : "Haritadaki tablolar" },
+    { label: "Players", value: stats.players, hint: `${fmtNumber(stats.onboarded)} finished onboarding` },
+    { label: "Active players today", value: today?.active_players ?? 0, hint: "With an attempt or guess today" },
+    { label: "Puzzles solved today", value: today?.puzzles_solved ?? 0, hint: `${fmtNumber(today?.attempts ?? 0)} attempts finished` },
+    { label: "Active sections", value: sections.length, hint: stats.banned ? `${fmtNumber(stats.banned)} banned players` : "Paintings on the map" },
   ];
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Günler Europe/Istanbul saatine göre. Admin hesapları sayılmaz." />
+      <PageHeader title="Dashboard" description="Days follow Europe/Istanbul time. Admin accounts are not counted." />
       {!features.stats && (
-        <FeatureNotice feature="stats">Şimdilik rakamlar panel sunucusunda ham kayıtlardan hesaplanıyor.</FeatureNotice>
+        <FeatureNotice feature="stats">For now the figures are computed on the panel server from raw records.</FeatureNotice>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -91,38 +91,38 @@ export default async function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Günlük aktif oyuncu</CardTitle>
-            <CardDescription>Son 14 gün</CardDescription>
+            <CardTitle>Daily active players</CardTitle>
+            <CardDescription>Last 14 days</CardDescription>
           </CardHeader>
           <CardContent>
-            <BarSeries data={stats.days} xKey="day" yKey="active_players" label="Aktif oyuncu" xFormat="day" />
+            <BarSeries data={stats.days} xKey="day" yKey="active_players" label="Active players" xFormat="day" />
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Günlük çözülen puzzle</CardTitle>
-            <CardDescription>Son 14 gün, tamamlanan denemeler</CardDescription>
+            <CardTitle>Puzzles solved per day</CardTitle>
+            <CardDescription>Last 14 days, completed attempts</CardDescription>
           </CardHeader>
           <CardContent>
-            <BarSeries data={stats.days} xKey="day" yKey="puzzles_solved" label="Çözülen" xFormat="day" />
+            <BarSeries data={stats.days} xKey="day" yKey="puzzles_solved" label="Solved" xFormat="day" />
           </CardContent>
         </Card>
       </div>
 
       <Collapsible>
-        <CollapsibleTrigger className="text-sm text-muted-foreground underline underline-offset-4">Günlük tabloyu göster</CollapsibleTrigger>
+        <CollapsibleTrigger className="text-sm text-muted-foreground underline underline-offset-4">Show daily table</CollapsibleTrigger>
         <CollapsibleContent>
           <div className="mt-3 overflow-hidden rounded-lg border">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Gün</TableHead>
-                  <TableHead className="text-right">Aktif</TableHead>
-                  <TableHead className="text-right">Çözülen</TableHead>
-                  <TableHead className="text-right">Biten deneme</TableHead>
-                  <TableHead className="text-right">Tahmin</TableHead>
-                  <TableHead className="text-right">Yeni oyuncu</TableHead>
-                  <TableHead className="text-right">Kazanılan coin</TableHead>
+                  <TableHead>Day</TableHead>
+                  <TableHead className="text-right">Active</TableHead>
+                  <TableHead className="text-right">Solved</TableHead>
+                  <TableHead className="text-right">Finished attempts</TableHead>
+                  <TableHead className="text-right">Guesses</TableHead>
+                  <TableHead className="text-right">New players</TableHead>
+                  <TableHead className="text-right">Coins earned</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -146,21 +146,21 @@ export default async function DashboardPage() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Aktif section&apos;lar</CardTitle>
-            <CardDescription>Haritadaki sırayla</CardDescription>
+            <CardTitle>Active sections</CardTitle>
+            <CardDescription>In map order</CardDescription>
           </CardHeader>
           <CardContent>
             {sections.length === 0 ? (
-              <EmptyState title="Aktif section yok" description="Section'lar ekranından bir section'ı aktifleştir." />
+              <EmptyState title="No active sections" description="Activate a section on the Sections screen." />
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>#</TableHead>
-                    <TableHead>Tablo</TableHead>
+                    <TableHead>Painting</TableHead>
                     <TableHead>Grid</TableHead>
-                    <TableHead className="text-right">Giren oyuncu</TableHead>
-                    <TableHead className="text-right">Tahmin eden</TableHead>
+                    <TableHead className="text-right">Players entered</TableHead>
+                    <TableHead className="text-right">Guessed</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -177,7 +177,7 @@ export default async function DashboardPage() {
                         {s.grid_rows}×{s.grid_cols}
                         {s.tile_version === 0 && (
                           <Badge variant="destructive" className="ml-2">
-                            Kesilmedi
+                            Not sliced
                           </Badge>
                         )}
                       </TableCell>
@@ -193,20 +193,20 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Son kayıtlar</CardTitle>
-            <CardDescription>En yeni 10 oyuncu</CardDescription>
+            <CardTitle>Recent sign-ups</CardTitle>
+            <CardDescription>The 10 newest players</CardDescription>
           </CardHeader>
           <CardContent>
             {recent.length === 0 ? (
-              <EmptyState title="Henüz oyuncu yok" />
+              <EmptyState title="No players yet" />
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Oyuncu</TableHead>
-                    <TableHead>Seviye</TableHead>
-                    <TableHead>Hesap</TableHead>
-                    <TableHead>Kayıt</TableHead>
+                    <TableHead>Player</TableHead>
+                    <TableHead>Level</TableHead>
+                    <TableHead>Account</TableHead>
+                    <TableHead>Signed up</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -214,12 +214,12 @@ export default async function DashboardPage() {
                     <TableRow key={p.id}>
                       <TableCell>
                         <Link href={`/users/${p.id}`} className="font-medium hover:underline">
-                          {p.display_name ?? "(isimsiz)"}
+                          {p.display_name ?? "(unnamed)"}
                         </Link>
                       </TableCell>
                       <TableCell>{p.start_level ? START_LEVEL_LABELS[p.start_level] : "—"}</TableCell>
                       <TableCell>
-                        <Badge variant="outline">{p.auth?.isAnonymous ? "Anonim" : (p.auth?.providers[0] ?? "—")}</Badge>
+                        <Badge variant="outline">{p.auth?.isAnonymous ? "Anonymous" : (p.auth?.providers[0] ?? "—")}</Badge>
                       </TableCell>
                       <TableCell className="text-muted-foreground">{fmtDateTime(p.created_at)}</TableCell>
                     </TableRow>

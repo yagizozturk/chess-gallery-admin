@@ -79,21 +79,21 @@ export const createSection = adminAction(SectionForm, async (input, admin) => {
   }
   await audit(admin, { action: "section.create", targetType: "section", targetId: sectionId, after: input });
   revalidateSections();
-  return { ok: true, data: sectionId, message: "Section oluşturuldu. Şimdi tablo görselini yükle." };
+  return { ok: true, data: sectionId, message: "Section created. Now upload the painting image." };
 });
 
 export const updateSection = adminAction(SectionForm.extend({ id: Id }), async ({ id, ...input }, admin) => {
   const db = adminDb();
   const detail = await getSection(id);
-  if (!detail) throw new UserError("Section bulunamadı.");
+  if (!detail) throw new UserError("Section not found.");
   const { section, painting } = detail;
   const gridChanged = section.grid_rows !== input.grid_rows || section.grid_cols !== input.grid_cols;
 
   if (gridChanged) {
     if (hasPlayerData(detail.playerData)) {
-      throw new UserError("Bu section'da oyuncu verisi var; grid boyutu değiştirilemez (oyuncuların açtığı kareler bozulur).");
+      throw new UserError("This section has player data; the grid size cannot change (it would break the tiles players have unlocked).");
     }
-    if (section.is_active) throw new UserError("Grid boyutunu değiştirmek için önce section'ı pasifleştir.");
+    if (section.is_active) throw new UserError("Deactivate the section before changing the grid size.");
   }
 
   must(
@@ -124,7 +124,7 @@ export const updateSection = adminAction(SectionForm.extend({ id: Id }), async (
     must(await adminDbUntyped().from("sections").update({ palette: input.palette || null }).eq("id", id));
   }
 
-  let message = "Section kaydedildi.";
+  let message = "Section saved.";
   if (gridChanged) {
     const n = input.grid_rows * input.grid_cols;
     must(await db.from("chapters").delete().eq("section_id", id));
@@ -135,9 +135,9 @@ export const updateSection = adminAction(SectionForm.extend({ id: Id }), async (
     const full = await downloadFullImage(id, section.tile_version);
     if (full) {
       await slicePainting(id, full);
-      message = `Grid ${input.grid_rows}×${input.grid_cols} oldu, ${n} chapter yeniden oluşturuldu ve tablo yeniden kesildi.`;
+      message = `Grid is now ${input.grid_rows}×${input.grid_cols}; ${n} chapters recreated and the painting re-sliced.`;
     } else {
-      message = `Grid ${input.grid_rows}×${input.grid_cols} oldu, ${n} chapter yeniden oluşturuldu.`;
+      message = `Grid is now ${input.grid_rows}×${input.grid_cols}; ${n} chapters recreated.`;
     }
   }
 
@@ -158,21 +158,21 @@ export const updateSection = adminAction(SectionForm.extend({ id: Id }), async (
 export const setSectionActive = adminAction(z.object({ id: Id, active: z.boolean() }), async ({ id, active }, admin) => {
   const db = adminDb();
   const detail = await getSection(id);
-  if (!detail) throw new UserError("Section bulunamadı.");
+  if (!detail) throw new UserError("Section not found.");
   if (active) {
-    if (detail.section.tile_version === 0) throw new UserError("Tablo görseli yüklenip kesilmeden section aktifleştirilemez.");
-    if (detail.answers.length === 0) throw new UserError("En az bir kabul edilen tahmin ekle; yoksa kimse tabloyu bilemez.");
+    if (detail.section.tile_version === 0) throw new UserError("A section cannot be activated until its painting image is uploaded and sliced.");
+    if (detail.answers.length === 0) throw new UserError("Add at least one accepted answer; otherwise nobody can guess the painting.");
   }
   const { error } = await db.from("sections").update({ is_active: active }).eq("id", id);
   if (error) {
     if ((error as { code?: string }).code === "23514") {
-      throw new UserError(`Chapter'lar geçersiz, aktifleştirilemedi: ${error.message}`);
+      throw new UserError(`Chapters are invalid, could not activate: ${error.message}`);
     }
     throw error;
   }
   await audit(admin, { action: active ? "section.activate" : "section.deactivate", targetType: "section", targetId: id });
   revalidateSections(id);
-  return { ok: true, message: active ? "Section aktif: haritada görünüyor." : "Section pasif: haritadan kalktı." };
+  return { ok: true, message: active ? "Section active: it is now on the map." : "Section inactive: removed from the map." };
 });
 
 export const reorderSections = adminAction(z.object({ ids: z.array(Id).min(1) }), async ({ ids }, admin) => {
@@ -181,7 +181,7 @@ export const reorderSections = adminAction(z.object({ ids: z.array(Id).min(1) })
   if (error) throw error;
   const byId = new Map((rows ?? []).map((r) => [r.id, r]));
   if (ids.length !== byId.size || ids.some((id) => !byId.has(id))) {
-    throw new UserError("Liste güncel değil; sayfayı yenileyip tekrar dene.");
+    throw new UserError("The list is out of date; refresh the page and try again.");
   }
   const before = (rows ?? []).sort((a, b) => a.order_index - b.order_index).map((r) => r.id);
   // One statement: sections_order_index_key is deferrable (initially immediate), checked at the end of the statement.
@@ -192,15 +192,15 @@ export const reorderSections = adminAction(z.object({ ids: z.array(Id).min(1) })
   must(await db.from("sections").upsert(payload, { onConflict: "id" }));
   await audit(admin, { action: "section.reorder", targetType: "section", before, after: ids });
   revalidateSections();
-  return { ok: true, message: "Sıra kaydedildi." };
+  return { ok: true, message: "Order saved." };
 });
 
-export const deleteSection = adminAction(z.object({ id: Id, reason: z.string().trim().min(3, "Sebep gerekli") }), async ({ id, reason }, admin) => {
+export const deleteSection = adminAction(z.object({ id: Id, reason: z.string().trim().min(3, "Reason is required") }), async ({ id, reason }, admin) => {
   const db = adminDb();
   const detail = await getSection(id);
-  if (!detail) throw new UserError("Section bulunamadı.");
+  if (!detail) throw new UserError("Section not found.");
   if (hasPlayerData(detail.playerData)) {
-    throw new UserError("Bu section'da oyuncu verisi var; silinemez. Bunun yerine pasifleştir.");
+    throw new UserError("This section has player data and cannot be deleted. Deactivate it instead.");
   }
   const tiles = await listSectionFiles(id, null);
   const decorations = await listDecorationFiles(id);
@@ -225,7 +225,7 @@ export const deleteSection = adminAction(z.object({ id: Id, reason: z.string().t
     before: { section: detail.section, painting: detail.painting, titles: detail.titles, answers: detail.answers },
   });
   revalidateSections();
-  return { ok: true, message: "Section silindi." };
+  return { ok: true, message: "Section deleted." };
 });
 
 // -----------------------------------------------------------------------------
@@ -235,7 +235,7 @@ export const upsertTitle = adminAction(
   z.object({
     sectionId: Id,
     paintingId: Id,
-    locale: z.string().trim().regex(TITLE_LOCALE, "Dil kodu: en, tr ya da pt-BR gibi"),
+    locale: z.string().trim().regex(TITLE_LOCALE, "Language code, e.g. en, tr or pt-BR"),
     title: z.string().trim().min(1).max(200),
     artist_display: z.string().trim().min(1).max(200),
   }),
@@ -243,7 +243,7 @@ export const upsertTitle = adminAction(
     must(await adminDb().from("painting_titles").upsert({ painting_id: paintingId, ...row }));
     await audit(admin, { action: "section.title_upsert", targetType: "section", targetId: sectionId, after: row });
     revalidateSections(sectionId);
-    return { ok: true, message: `${row.locale} başlığı kaydedildi.` };
+    return { ok: true, message: `${row.locale} title saved.` };
   },
 );
 
@@ -251,21 +251,21 @@ export const deleteTitle = adminAction(z.object({ sectionId: Id, paintingId: Id,
   must(await adminDb().from("painting_titles").delete().eq("painting_id", paintingId).eq("locale", locale));
   await audit(admin, { action: "section.title_delete", targetType: "section", targetId: sectionId, before: { locale } });
   revalidateSections(sectionId);
-  return { ok: true, message: `${locale} başlığı silindi.` };
+  return { ok: true, message: `${locale} title deleted.` };
 });
 
 export const addAnswers = adminAction(
   z.object({
     sectionId: Id,
     paintingId: Id,
-    locale: z.string().trim().regex(ANSWER_LOCALE, "Dil kodu: en, tr, nl gibi"),
-    answers: z.string().min(1, "En az bir cevap yaz"),
+    locale: z.string().trim().regex(ANSWER_LOCALE, "Language code, e.g. en, tr, nl"),
+    answers: z.string().min(1, "Enter at least one answer"),
   }),
   async ({ sectionId, paintingId, locale, answers }, admin) => {
     const list = [...new Set(answers.split("\n").map((a) => a.trim()).filter(Boolean))];
-    if (!list.length) throw new UserError("En az bir cevap yaz.");
+    if (!list.length) throw new UserError("Enter at least one answer.");
     const tooLong = list.find((a) => a.length > 200);
-    if (tooLong) throw new UserError(`200 karakterden uzun: ${tooLong.slice(0, 40)}…`);
+    if (tooLong) throw new UserError(`Longer than 200 characters: ${tooLong.slice(0, 40)}…`);
     const { data, error } = await adminDb()
       .from("painting_answers")
       .upsert(
@@ -277,7 +277,7 @@ export const addAnswers = adminAction(
     await audit(admin, { action: "section.answers_add", targetType: "section", targetId: sectionId, after: { locale, answers: list } });
     revalidateSections(sectionId);
     const added = data?.length ?? 0;
-    return { ok: true, message: added === list.length ? `${added} cevap eklendi.` : `${added} cevap eklendi, ${list.length - added} tanesi zaten vardı.` };
+    return { ok: true, message: added === list.length ? `${added} answers added.` : `${added} answers added, ${list.length - added} already existed.` };
   },
 );
 
@@ -286,13 +286,13 @@ export const updateAnswer = adminAction(
     sectionId: Id,
     id: Id,
     answer: z.string().trim().min(1).max(200),
-    locale: z.string().trim().regex(ANSWER_LOCALE, "Dil kodu: en, tr, nl gibi"),
+    locale: z.string().trim().regex(ANSWER_LOCALE, "Language code, e.g. en, tr, nl"),
   }),
   async ({ sectionId, id, ...row }, admin) => {
     must(await adminDb().from("painting_answers").update(row).eq("id", id));
     await audit(admin, { action: "section.answer_update", targetType: "section", targetId: sectionId, after: { id, ...row } });
     revalidateSections(sectionId);
-    return { ok: true, message: "Cevap güncellendi." };
+    return { ok: true, message: "Answer updated." };
   },
 );
 
@@ -301,15 +301,15 @@ export const deleteAnswer = adminAction(z.object({ sectionId: Id, id: Id }), asy
   must(await adminDb().from("painting_answers").delete().eq("id", id));
   await audit(admin, { action: "section.answer_delete", targetType: "section", targetId: sectionId, before: data });
   revalidateSections(sectionId);
-  return { ok: true, message: "Cevap silindi." };
+  return { ok: true, message: "Answer deleted." };
 });
 
 export const testGuess = adminAction(z.object({ paintingId: Id, text: z.string().trim().min(1).max(200) }), async ({ paintingId, text }) => {
-  if (!(await getFeatures()).testGuess) throw new UserError("admin_test_guess migration'ı uygulanmamış.");
+  if (!(await getFeatures()).testGuess) throw new UserError("The admin_test_guess migration has not been applied.");
   const { data, error } = await adminDbUntyped().rpc("admin_test_guess", { p_painting_id: paintingId, p_text: text });
   if (error) throw error;
   const result = data as AdminTestGuessResult;
-  return { ok: true, data: result, message: result.accepted ? `Kabul edilir ("${result.normalized}")` : `Kabul edilmez ("${result.normalized}")` };
+  return { ok: true, data: result, message: result.accepted ? `Accepted ("${result.normalized}")` : `Not accepted ("${result.normalized}")` };
 });
 
 // -----------------------------------------------------------------------------
@@ -325,9 +325,9 @@ function fileFrom(form: FormData, name = "file"): File | null {
 export const uploadPainting = adminAction(z.instanceof(FormData), async (form, admin) => {
   const sectionId = Id.parse(form.get("sectionId"));
   const file = fileFrom(form);
-  if (!file) throw new UserError("Bir görsel seç.");
-  if (file.size > MAX_IMAGE_BYTES) throw new UserError("Görsel 50 MB'tan büyük.");
-  if (!/^image\/(jpeg|png|webp|tiff|avif|gif)$/.test(file.type)) throw new UserError("JPEG, PNG, WebP, TIFF, AVIF ya da GIF yükle.");
+  if (!file) throw new UserError("Choose an image.");
+  if (file.size > MAX_IMAGE_BYTES) throw new UserError("The image is larger than 50 MB.");
+  if (!/^image\/(jpeg|png|webp|tiff|avif|gif)$/.test(file.type)) throw new UserError("Upload a JPEG, PNG, WebP, TIFF, AVIF or GIF.");
   const maxSide = z.coerce.number().int().min(64).max(8000).parse(form.get("maxSide") ?? 1600);
   const quality = z.coerce.number().int().min(1).max(100).parse(form.get("quality") ?? 85);
 
@@ -341,7 +341,7 @@ export const uploadPainting = adminAction(z.instanceof(FormData), async (form, a
   revalidateSections(sectionId);
   return {
     ok: true,
-    message: `${result.rows * result.cols} tile + full.webp yüklendi (${result.width}×${result.height}, v${result.version})${result.stale ? `, ${result.stale} eski dosya silindi` : ""}.`,
+    message: `${result.rows * result.cols} tiles + full.webp uploaded (${result.width}×${result.height}, v${result.version})${result.stale ? `, ${result.stale} old files deleted` : ""}.`,
   };
 });
 
@@ -349,33 +349,33 @@ export const uploadDecoration = adminAction(z.instanceof(FormData), async (form,
   const sectionId = Id.parse(form.get("sectionId"));
   const bend = z.coerce.number().int().min(0).parse(form.get("bend"));
   const file = fileFrom(form);
-  if (!file) throw new UserError("Bir dosya seç.");
+  if (!file) throw new UserError("Choose a file.");
   await setDecoration(sectionId, bend, { name: file.name, bytes: Buffer.from(await file.arrayBuffer()) });
   await audit(admin, { action: "section.decoration_set", targetType: "section", targetId: sectionId, after: { bend, file: file.name } });
   revalidateSections(sectionId);
-  return { ok: true, message: `Dönemeç ${bend} süsü kaydedildi.` };
+  return { ok: true, message: `Bend ${bend} decoration saved.` };
 });
 
 export const removeDecoration = adminAction(z.object({ sectionId: Id, bend: z.number().int().min(0) }), async ({ sectionId, bend }, admin) => {
   await setDecoration(sectionId, bend, null);
   await audit(admin, { action: "section.decoration_remove", targetType: "section", targetId: sectionId, before: { bend } });
   revalidateSections(sectionId);
-  return { ok: true, message: `Dönemeç ${bend} boşaltıldı.` };
+  return { ok: true, message: `Bend ${bend} cleared.` };
 });
 
 export const uploadGate = adminAction(z.instanceof(FormData), async (form, admin) => {
   const sectionId = Id.parse(form.get("sectionId"));
   const file = fileFrom(form);
-  if (!file) throw new UserError("Bir dosya seç.");
+  if (!file) throw new UserError("Choose a file.");
   await setGate(sectionId, { name: file.name, bytes: Buffer.from(await file.arrayBuffer()) });
   await audit(admin, { action: "section.gate_set", targetType: "section", targetId: sectionId, after: { file: file.name } });
   revalidateSections(sectionId);
-  return { ok: true, message: "Kapı kaydedildi." };
+  return { ok: true, message: "Gate saved." };
 });
 
 export const removeGate = adminAction(z.object({ sectionId: Id }), async ({ sectionId }, admin) => {
   await setGate(sectionId, null);
   await audit(admin, { action: "section.gate_remove", targetType: "section", targetId: sectionId });
   revalidateSections(sectionId);
-  return { ok: true, message: "Kapı kaldırıldı." };
+  return { ok: true, message: "Gate removed." };
 });

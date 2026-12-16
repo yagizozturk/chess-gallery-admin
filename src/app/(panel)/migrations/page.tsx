@@ -9,16 +9,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { requireAdmin } from "@/lib/auth";
 import { getFeatures, PROPOSAL_FILES, type Features } from "@/lib/features";
 
-export const metadata: Metadata = { title: "Önerilen migration'lar" };
+export const metadata: Metadata = { title: "Proposed migrations" };
 
 const PURPOSE: Record<keyof Features, string> = {
-  auditTable: "Audit log tablosu (şimdilik admin-audit storage bucket'ına yazılıyor).",
-  coinAdjustment: "Elle coin düzeltme (admin_adjustment reason, note, created_by).",
-  palette: "Section renk teması (sections.palette, get_journey'de döner).",
-  ban: "Oyuncu engelleme (profiles.banned_at, oyun yazmalarını reddeden trigger'lar, leaderboard).",
-  testGuess: "Tahmin test kutusu (admin_test_guess).",
-  stats: "Dashboard RPC'si (admin_stats).",
-  gameSettings: "Oyun ayarları tablosu ve onu okuyan oyun fonksiyonları — mobil mantığı değiştirir, ayrıca incelenmeli.",
+  auditTable: "Audit log table (for now, entries are written to the admin-audit storage bucket).",
+  coinAdjustment: "Manual coin adjustment (admin_adjustment reason, note, created_by).",
+  palette: "Section colour theme (sections.palette, returned by get_journey).",
+  ban: "Player bans (profiles.banned_at, triggers that reject game writes, leaderboard).",
+  testGuess: "Guess test box (admin_test_guess).",
+  stats: "Dashboard RPC (admin_stats).",
+  gameSettings: "Game settings table and the game functions that read it — changes mobile game logic, review separately.",
 };
 
 /** The first comment block of a migration file (its explanation). */
@@ -45,8 +45,8 @@ export default async function MigrationsPage() {
   return (
     <>
       <PageHeader
-        title="Önerilen migration'lar"
-        description="supabase-proposals/ altındaki SQL dosyaları. chess-gallery/supabase/migrations'a taşınıp uygulanınca ilgili özellikler kendiliğinden açılır."
+        title="Proposed migrations"
+        description="SQL files under supabase-proposals/. Once moved to chess-gallery/supabase/migrations and applied, the related features turn on automatically."
       />
       <div className="grid gap-4">
         {files.map((file, i) => {
@@ -58,7 +58,7 @@ export default async function MigrationsPage() {
               <CardHeader>
                 <CardTitle className="flex flex-wrap items-center gap-2 font-mono text-sm">
                   {file}
-                  <Badge variant={applied ? "default" : "outline"}>{applied ? "Uygulanmış" : "Uygulanmamış"}</Badge>
+                  <Badge variant={applied ? "default" : "outline"}>{applied ? "Applied" : "Not applied"}</Badge>
                 </CardTitle>
                 {key && <CardDescription>{PURPOSE[key]}</CardDescription>}
               </CardHeader>

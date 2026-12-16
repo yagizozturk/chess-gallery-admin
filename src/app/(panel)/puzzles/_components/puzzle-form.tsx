@@ -66,25 +66,25 @@ export function PuzzleFormCard({
       <div className="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle>Hamle dizisi</CardTitle>
+            <CardTitle>Move sequence</CardTitle>
             <CardDescription>
-              start_fen: kurulum hamlesinden ÖNCEKİ pozisyon. Kurulum hamlesi rakibin otomatik oynanan hamlesi (boş olabilir). Çözüm: oyuncunun ilk
-              hamlesiyle başlayan, rakip cevaplarıyla dönüşümlü UCI hamleleri. Her hamle chess.js ile kontrol edilir.
+              start_fen: the position BEFORE the setup move. The setup move is the opponent&apos;s automatically played move (may be empty). Solution: UCI
+              moves starting with the player&apos;s first move, alternating with the opponent&apos;s replies. Every move is checked with chess.js.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <FieldGroup>
-              <TextField control={form.control} name="start_fen" label="Başlangıç FEN (start_fen)" placeholder="r1bqkbnr/pppp1ppp/2n5/… w KQkq - 0 1" />
-              <TextField control={form.control} name="setup_move" label="Kurulum hamlesi (setup_move, UCI)" placeholder="e7e5" />
-              <TextareaField control={form.control} name="moves" label="Çözüm hamleleri (moves, UCI, boşlukla)" rows={2} placeholder="d1h5 g8f6 h5f7" />
+              <TextField control={form.control} name="start_fen" label="Starting FEN (start_fen)" placeholder="r1bqkbnr/pppp1ppp/2n5/… w KQkq - 0 1" />
+              <TextField control={form.control} name="setup_move" label="Setup move (setup_move, UCI)" placeholder="e7e5" />
+              <TextareaField control={form.control} name="moves" label="Solution moves (moves, UCI, space-separated)" rows={2} placeholder="d1h5 g8f6 h5f7" />
             </FieldGroup>
             {id && played && played.attempts > 0 && movesDirty && (
               <Alert variant="destructive" className="mt-4">
                 <TriangleAlertIcon />
-                <AlertTitle>Bu puzzle {played.attempts} kez oynanmış</AlertTitle>
+                <AlertTitle>This puzzle has been played {played.attempts} times</AlertTitle>
                 <AlertDescription>
-                  Hamleleri değiştirmek eski denemelerin anlamını değiştirir{played.open ? ` ve şu an açık ${played.open} denemeyi bozabilir` : ""}. Değişiklik
-                  önceki hâliyle birlikte audit log&apos;a yazılır.
+                  Changing the moves changes the meaning of past attempts{played.open ? ` and may break the ${played.open} attempts currently open` : ""}. The
+                  change is written to the audit log together with the previous version.
                 </AlertDescription>
               </Alert>
             )}
@@ -101,28 +101,28 @@ export function PuzzleFormCard({
                 <SelectField
                   control={form.control}
                   name="type"
-                  label="Tip"
+                  label="Type"
                   options={PUZZLE_TYPES.map((t) => ({ value: t, label: PUZZLE_TYPE_LABELS[t] }))}
-                  description="Oyun puzzle seçerken tipe bakmaz; tip uygulamaya bilgi olarak gider."
+                  description="The game ignores type when picking puzzles; type is sent to the app as information only."
                 />
                 <TextField control={form.control} name="rating" label="Rating (100–3500)" type="number" inputMode="numeric" />
-                <TextField control={form.control} name="rating_deviation" label="Rating sapması (0–500, ops.)" type="number" inputMode="numeric" />
-                <TextField control={form.control} name="popularity" label="Popülerlik (-100–100, ops.)" type="number" inputMode="numeric" />
+                <TextField control={form.control} name="rating_deviation" label="Rating deviation (0–500, optional)" type="number" inputMode="numeric" />
+                <TextField control={form.control} name="popularity" label="Popularity (-100–100, optional)" type="number" inputMode="numeric" />
               </div>
               <TextField
                 control={form.control}
                 name="source_id"
-                label={`Kaynak id (${source})`}
+                label={`Source id (${source})`}
                 disabled={source !== "manual"}
-                description={source !== "manual" ? "İçe aktarılan puzzle'ın kaynak id'si değiştirilemez (yeniden içe aktarmada tekrar eklenmesini önler)." : "İsteğe bağlı."}
+                description={source !== "manual" ? "The source id of an imported puzzle can't be changed (it prevents the puzzle from being added again on re-import)." : "Optional."}
               />
-              <SwitchField control={form.control} name="is_active" label="Aktif" description="Pasif puzzle oyuncuya seçilmez; eski denemeler korunur." />
+              <SwitchField control={form.control} name="is_active" label="Active" description="Inactive puzzles are never picked for players; past attempts are kept." />
               <Controller
                 control={form.control}
                 name="themes"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel>Temalar</FieldLabel>
+                    <FieldLabel>Themes</FieldLabel>
                     <ThemePicker themes={themes} value={field.value} onChange={field.onChange} />
                     {fieldState.error && <FieldError errors={[fieldState.error]} />}
                   </Field>
@@ -134,25 +134,25 @@ export function PuzzleFormCard({
         <div className="flex justify-end gap-2">
           {id && (
             <Button type="button" variant="ghost" disabled={!form.formState.isDirty || pending} onClick={() => form.reset()}>
-              Geri al
+              Revert
             </Button>
           )}
           <Button type="submit" disabled={pending || (!!id && !form.formState.isDirty)}>
-            {pending && <Spinner />} {id ? "Kaydet" : "Puzzle ekle"}
+            {pending && <Spinner />} {id ? "Save" : "Add puzzle"}
           </Button>
         </div>
       </div>
 
       <Card className="h-fit xl:sticky xl:top-4">
         <CardHeader>
-          <CardTitle>Önizleme</CardTitle>
-          <CardDescription>Oyundaki sırayla: başlangıç → kurulum hamlesi → çözüm. Tahta oyuncunun rengine göre döner.</CardDescription>
+          <CardTitle>Preview</CardTitle>
+          <CardDescription>In game order: start → setup move → solution. The board is oriented to the player&apos;s colour.</CardDescription>
         </CardHeader>
         <CardContent>
           {startFen.trim() && moves.trim() ? (
             <SequenceViewer key={`${startFen}|${setupMove}|${moves}`} startFen={startFen} setupMove={setupMove ?? null} moves={moves} />
           ) : (
-            <p className="text-sm text-muted-foreground">FEN ve çözüm hamlelerini gir.</p>
+            <p className="text-sm text-muted-foreground">Enter the FEN and solution moves.</p>
           )}
         </CardContent>
       </Card>

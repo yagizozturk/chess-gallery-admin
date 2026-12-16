@@ -17,30 +17,30 @@ export function PuzzleActions({ id, active, played }: { id: string; active: bool
   return (
     <>
       <Button variant="outline" disabled={pending} onClick={() => run(() => setPuzzleActive({ id, active: !active }))}>
-        {active ? <PowerOffIcon /> : <PowerIcon />} {active ? "Pasifleştir" : "Aktifleştir"}
+        {active ? <PowerOffIcon /> : <PowerIcon />} {active ? "Deactivate" : "Activate"}
       </Button>
       {deleteBlocked ? (
         <Tooltip>
           <TooltipTrigger render={<span tabIndex={0} />}>
             <Button variant="destructive" disabled>
-              <Trash2Icon /> Sil
+              <Trash2Icon /> Delete
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            Oynanmış ({played.attempts} deneme, {played.progress} ilerleme). Silinemez, pasifleştir.
+            Played ({played.attempts} attempts, {played.progress} progress records). Can&apos;t be deleted; deactivate it instead.
           </TooltipContent>
         </Tooltip>
       ) : (
         <ConfirmAction
           trigger={
             <>
-              <Trash2Icon /> Sil
+              <Trash2Icon /> Delete
             </>
           }
           triggerVariant="destructive"
-          title="Puzzle silinsin mi?"
-          description="Puzzle, hamle dizisi ve tema bağlantıları kalıcı olarak silinir. Kimse oynamadığı için oyuncu verisi etkilenmez."
-          confirmLabel="Sil"
+          title="Delete puzzle?"
+          description="The puzzle, its move sequence and theme links are permanently deleted. Nobody has played it, so no player data is affected."
+          confirmLabel="Delete"
           requireReason
           action={(reason) => deletePuzzle({ id, reason })}
           onDone={() => router.push("/puzzles")}

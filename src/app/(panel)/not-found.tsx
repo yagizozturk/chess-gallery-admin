@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <EmptyState title="Bulunamadı" description="Aradığın kayıt yok ya da silinmiş.">
+    <EmptyState title="Not found" description="The record you are looking for does not exist or was deleted.">
       <Button variant="outline" render={<Link href="/" />}>
-        Dashboard&apos;a dön
+        Back to dashboard
       </Button>
     </EmptyState>
   );

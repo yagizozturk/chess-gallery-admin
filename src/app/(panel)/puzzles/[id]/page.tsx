@@ -31,7 +31,7 @@ export default async function PuzzlePage({ params }: PageProps<"/puzzles/[id]">)
   const [detail, themes] = await Promise.all([getPuzzle(id), listThemes()]);
   if (!detail) notFound();
   const { puzzle, sequence, stats, usage } = detail;
-  const pct = (x: number | null) => (x === null ? "—" : `%${Math.round(x * 100)}`);
+  const pct = (x: number | null) => (x === null ? "—" : `${Math.round(x * 100)}%`);
 
   return (
     <>
@@ -40,12 +40,12 @@ export default async function PuzzlePage({ params }: PageProps<"/puzzles/[id]">)
           <span className="flex flex-wrap items-center gap-2">
             Puzzle {puzzle.source_id ?? shortId(puzzle.id)}
             <Badge variant="outline">{PUZZLE_TYPE_LABELS[puzzle.type]}</Badge>
-            {puzzle.is_active ? <Badge>Aktif</Badge> : <Badge variant="outline">Pasif</Badge>}
+            {puzzle.is_active ? <Badge>Active</Badge> : <Badge variant="outline">Inactive</Badge>}
           </span>
         }
         description={
           <>
-            {puzzle.source} · rating {puzzle.rating} · eklendi {fmtDateTime(puzzle.created_at)} · <span className="font-mono">{puzzle.id}</span>
+            {puzzle.source} · rating {puzzle.rating} · added {fmtDateTime(puzzle.created_at)} · <span className="font-mono">{puzzle.id}</span>
           </>
         }
         actions={
@@ -62,17 +62,17 @@ export default async function PuzzlePage({ params }: PageProps<"/puzzles/[id]">)
 
       <Card>
         <CardHeader>
-          <CardTitle>Oynanma</CardTitle>
+          <CardTitle>Plays</CardTitle>
           <CardDescription>
-            Bitmiş denemeler (çözüldü + başarısız) üzerinden. {usage.progress ? `${fmtNumber(usage.progress)} oyuncu bu puzzle ile bir kare açtı.` : ""}
+            Based on finished attempts (solved + failed). {usage.progress ? `${fmtNumber(usage.progress)} players revealed a tile with this puzzle.` : ""}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
-          <Stat label="Deneme" value={fmtNumber(stats.total)} />
-          <Stat label="Çözülme oranı" value={pct(stats.solveRate)} />
-          <Stat label="Ort. ipucu" value={stats.avgHints === null ? "—" : stats.avgHints.toFixed(2)} />
-          <Stat label="Ort. yanlış hamle" value={stats.avgWrong === null ? "—" : stats.avgWrong.toFixed(2)} />
-          <Stat label="Ort. süre" value={stats.avgDurationMs === null ? "—" : fmtDuration(stats.avgDurationMs)} />
+          <Stat label="Attempts" value={fmtNumber(stats.total)} />
+          <Stat label="Solve rate" value={pct(stats.solveRate)} />
+          <Stat label="Avg. hints" value={stats.avgHints === null ? "—" : stats.avgHints.toFixed(2)} />
+          <Stat label="Avg. wrong moves" value={stats.avgWrong === null ? "—" : stats.avgWrong.toFixed(2)} />
+          <Stat label="Avg. time" value={stats.avgDurationMs === null ? "—" : fmtDuration(stats.avgDurationMs)} />
           <div className="col-span-2 flex flex-wrap items-end gap-1">
             {Object.entries(stats.byStatus).map(([status, n]) => (
               <Badge key={status} variant="outline">
@@ -103,7 +103,7 @@ export default async function PuzzlePage({ params }: PageProps<"/puzzles/[id]">)
       />
       <p className="text-sm text-muted-foreground">
         <Link className="underline" href="/puzzles">
-          ← Puzzle listesi
+          ← Puzzle list
         </Link>
       </p>
     </>

@@ -61,7 +61,7 @@ export function SectionFormCard({
   );
 
   const paletteOptions = [
-    { value: "", label: placePalette ? `Sıraya göre (şu an: ${paletteLabel(placePalette)})` : "Sıraya göre" },
+    { value: "", label: placePalette ? `By order (currently: ${paletteLabel(placePalette)})` : "By order" },
     ...SECTION_PALETTES.map((p) => ({ value: p.name, label: paletteLabel(p.name) })),
   ];
 
@@ -69,55 +69,55 @@ export function SectionFormCard({
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <Card>
         <CardHeader>
-          <CardTitle>Tablo</CardTitle>
-          <CardDescription>paintings: varsayılan (İngilizce) başlık ve sanatçı. Dile göre başlıklar ayrı sekmede.</CardDescription>
+          <CardTitle>Painting</CardTitle>
+          <CardDescription>paintings: default (English) title and artist. Per-language titles are in a separate tab.</CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid gap-4 md:grid-cols-2">
-            <TextField control={form.control} name="title" label="Başlık" />
-            <TextField control={form.control} name="artist" label="Sanatçı" />
-            <TextField control={form.control} name="year" label="Yıl" placeholder="c. 1665" description="Metin: “c. 1665”, “1503–1519” olabilir." />
-            <TextField control={form.control} name="museum" label="Müze" />
-            <TextField control={form.control} name="license" label="Lisans" />
-            <TextField control={form.control} name="source_url" label="Kaynak URL" placeholder="https://commons.wikimedia.org/…" />
+            <TextField control={form.control} name="title" label="Title" />
+            <TextField control={form.control} name="artist" label="Artist" />
+            <TextField control={form.control} name="year" label="Year" placeholder="c. 1665" description="Free text, e.g. “c. 1665” or “1503–1519”." />
+            <TextField control={form.control} name="museum" label="Museum" />
+            <TextField control={form.control} name="license" label="License" />
+            <TextField control={form.control} name="source_url" label="Source URL" placeholder="https://commons.wikimedia.org/…" />
           </FieldGroup>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Oyun</CardTitle>
+          <CardTitle>Game</CardTitle>
           <CardDescription>
-            Grid: {rows}×{cols} = {rows * cols} adım (chapter). {gridLocked ?? ""}
+            Grid: {rows}×{cols} = {rows * cols} steps (chapters). {gridLocked ?? ""}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid gap-4 md:grid-cols-3">
-            <TextField control={form.control} name="grid_rows" label="Satır" type="number" disabled={Boolean(gridLocked)} />
-            <TextField control={form.control} name="grid_cols" label="Sütun" type="number" disabled={Boolean(gridLocked)} />
+            <TextField control={form.control} name="grid_rows" label="Rows" type="number" disabled={Boolean(gridLocked)} />
+            <TextField control={form.control} name="grid_cols" label="Columns" type="number" disabled={Boolean(gridLocked)} />
             <SelectField
               control={form.control}
               name="palette"
-              label="Renk teması"
+              label="Colour theme"
               options={paletteOptions}
               disabled={!paletteEnabled}
-              description={paletteEnabled ? "Boş: haritadaki sırasına göre." : "section_palette migration'ı bekleniyor."}
+              description={paletteEnabled ? "Empty: based on its order on the map." : "Waiting for the section_palette migration."}
             />
-            <TextField control={form.control} name="final_bonus" label="Final bonusu (coin)" type="number" description="Son adımı çözünce (tablo tahmin edilmediyse)." />
-            <TextField control={form.control} name="guess_bonus_per_tile" label="Tahmin bonusu / kapalı kare" type="number" />
-            <TextField control={form.control} name="guess_cooldown_tiles" label="Yanlış tahmin sonrası bekleme (kare)" type="number" />
-            <TextField control={form.control} name="full_collection_bonus" label="Tam koleksiyon bonusu" type="number" description="Bütün kareler açılınca, oyuncu başına bir kez." />
+            <TextField control={form.control} name="final_bonus" label="Final bonus (coins)" type="number" description="For solving the last step (if the painting was not guessed)." />
+            <TextField control={form.control} name="guess_bonus_per_tile" label="Guess bonus per locked tile" type="number" />
+            <TextField control={form.control} name="guess_cooldown_tiles" label="Cooldown after a wrong guess (tiles)" type="number" />
+            <TextField control={form.control} name="full_collection_bonus" label="Full collection bonus" type="number" description="When all tiles are unlocked, once per player." />
           </FieldGroup>
         </CardContent>
       </Card>
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" disabled={pending || !form.formState.isDirty} onClick={() => form.reset()}>
-          Geri al
+          Undo
         </Button>
         <Button type="submit" disabled={pending}>
           {pending && <Spinner />}
-          {id ? "Kaydet" : "Oluştur"}
+          {id ? "Save" : "Create"}
         </Button>
       </div>
     </form>

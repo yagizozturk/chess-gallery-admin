@@ -42,7 +42,7 @@ export function NavUser({ email }: { email: string | null }) {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => void signOut()}>
               <LogOutIcon />
-              Çıkış yap
+              Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

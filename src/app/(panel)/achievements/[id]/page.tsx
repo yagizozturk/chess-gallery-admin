@@ -13,7 +13,7 @@ import { fetchAll } from "@/lib/fetch-all";
 import { fmtNumber } from "@/lib/format";
 import { adminDb } from "@/lib/supabase/admin";
 
-export const metadata: Metadata = { title: "Başarım" };
+export const metadata: Metadata = { title: "Achievement" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -44,14 +44,14 @@ export default async function AchievementPage({ params }: PageProps<"/achievemen
       />
       <Alert>
         <InfoIcon />
-        <AlertTitle>{rule ? "Oyun bu başarımı kendisi veriyor" : "Kural yok"}</AlertTitle>
-        <AlertDescription>{rule ?? "Oyunda bu slug için bir kural yok; sadece bu sayfadan elle verilebilir."}</AlertDescription>
+        <AlertTitle>{rule ? "The game grants this achievement itself" : "No rule"}</AlertTitle>
+        <AlertDescription>{rule ?? "The game has no rule for this slug; it can only be granted manually from this page."}</AlertDescription>
       </Alert>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
           <CardHeader>
             <CardTitle>
-              Kazananlar ({fmtNumber(earners.length)}) · ödül {fmtNumber(achievement.coin_reward)} coin
+              Earners ({fmtNumber(earners.length)}) · reward {fmtNumber(achievement.coin_reward)} coins
             </CardTitle>
           </CardHeader>
           <CardContent>

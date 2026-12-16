@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
 import { listSections } from "@/lib/sections/queries";
 
-export const metadata: Metadata = { title: "Section'lar" };
+export const metadata: Metadata = { title: "Sections" };
 
 export default async function SectionsPage() {
   await requireAdmin();
@@ -16,11 +16,11 @@ export default async function SectionsPage() {
   return (
     <>
       <PageHeader
-        title="Section'lar"
-        description="Her section bir tablo. Haritadaki sırayı sürükle-bırak ile değiştir; aktif olanlar oyuncuya görünür."
+        title="Sections"
+        description="Each section is one painting. Drag and drop to change the order on the map; active ones are visible to players."
         actions={
           <Button render={<Link href="/sections/new" />}>
-            <PlusIcon /> Yeni section
+            <PlusIcon /> New section
           </Button>
         }
       />

@@ -23,11 +23,11 @@ export const saveChapters = adminAction(
     if (error) throw error;
     const rows = current ?? [];
     if (rows.length !== chapters.length || chapters.some((c) => !rows.find((r) => r.id === c.id))) {
-      throw new UserError("Chapter listesi güncel değil; sayfayı yenile.");
+      throw new UserError("The chapter list is out of date; refresh the page.");
     }
     const orderChanged = chapters.some((c, i) => rows[i]!.id !== c.id);
     if (orderChanged && hasPlayerData(await sectionPlayerData(sectionId))) {
-      throw new UserError("Bu section'da oyuncu verisi var; adımların sırası değiştirilemez (oyuncuların açtığı kareler kayar). Tipler değiştirilebilir.");
+      throw new UserError("This section has player data; the step order cannot change (players' unlocked tiles would shift). Types can still change.");
     }
 
     const n = chapters.length;
@@ -52,6 +52,6 @@ export const saveChapters = adminAction(
     });
     revalidatePath("/chapters");
     revalidatePath(`/sections/${sectionId}`);
-    return { ok: true, message: orderChanged ? "Sıra ve tipler kaydedildi." : "Tipler kaydedildi." };
+    return { ok: true, message: orderChanged ? "Order and types saved." : "Types saved." };
   },
 );

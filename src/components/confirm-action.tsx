@@ -26,7 +26,7 @@ export function ConfirmAction<T = undefined>({
   trigger,
   title,
   description,
-  confirmLabel = "Onayla",
+  confirmLabel = "Confirm",
   destructive = true,
   requireReason = false,
   action,
@@ -73,12 +73,12 @@ export function ConfirmAction<T = undefined>({
           </AlertDialogHeader>
           {requireReason && (
             <Field>
-              <FieldLabel htmlFor="confirm-reason">Sebep (zorunlu, audit log&apos;a yazılır)</FieldLabel>
+              <FieldLabel htmlFor="confirm-reason">Reason (required, written to the audit log)</FieldLabel>
               <Textarea id="confirm-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
             </Field>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Vazgeç</AlertDialogCancel>
+            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
             <Button
               variant={destructive ? "destructive" : "default"}
               disabled={pending || reasonMissing}

@@ -26,7 +26,7 @@ function Row({ s, onToggle, busy }: { s: SectionListItem; onToggle: (active: boo
       className={isDragging ? "relative z-10 bg-muted shadow" : undefined}
     >
       <TableCell className="w-10">
-        <button type="button" className="cursor-grab touch-none text-muted-foreground" aria-label="Sürükle" {...attributes} {...listeners}>
+        <button type="button" className="cursor-grab touch-none text-muted-foreground" aria-label="Drag" {...attributes} {...listeners}>
           <GripVerticalIcon className="size-4" />
         </button>
       </TableCell>
@@ -39,10 +39,10 @@ function Row({ s, onToggle, busy }: { s: SectionListItem; onToggle: (active: boo
       </TableCell>
       <TableCell className="tabular-nums">
         {s.grid_rows}×{s.grid_cols}
-        <div className="text-xs text-muted-foreground">{s.grid_rows * s.grid_cols} adım</div>
+        <div className="text-xs text-muted-foreground">{s.grid_rows * s.grid_cols} steps</div>
       </TableCell>
       <TableCell>
-        {s.tile_version > 0 ? <Badge variant="secondary">v{s.tile_version}</Badge> : <Badge variant="destructive">Görsel yok</Badge>}
+        {s.tile_version > 0 ? <Badge variant="secondary">v{s.tile_version}</Badge> : <Badge variant="destructive">No image</Badge>}
       </TableCell>
       <TableCell>
         <div className="flex flex-wrap gap-1">
@@ -55,7 +55,7 @@ function Row({ s, onToggle, busy }: { s: SectionListItem; onToggle: (active: boo
       </TableCell>
       <TableCell className="tabular-nums">{s.players}</TableCell>
       <TableCell>
-        <Switch checked={s.is_active} disabled={busy} onCheckedChange={(v) => onToggle(Boolean(v))} aria-label="Aktif" />
+        <Switch checked={s.is_active} disabled={busy} onCheckedChange={(v) => onToggle(Boolean(v))} aria-label="Active" />
       </TableCell>
     </TableRow>
   );
@@ -79,18 +79,18 @@ export function SortableSections({ sections }: { sections: SectionListItem[] }) 
     setItems(arrayMove(items, from, to).map((s, i) => ({ ...s, order_index: i + 1 })));
   };
 
-  if (!items.length) return <EmptyState title="Henüz section yok" description="Sağ üstten yeni bir section ekle." />;
+  if (!items.length) return <EmptyState title="No sections yet" description="Add a new section from the top right." />;
 
   return (
     <div className="flex flex-col gap-3">
       {dirty && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-3 text-sm">
-          <span>Sıra değişti. Kaydedince aktif section&apos;ların kilit sırası ve renkleri de değişir.</span>
+          <span>Order changed. Saving also changes the unlock order and colours of active sections.</span>
           <Button size="sm" disabled={pending} onClick={() => run(() => reorderSections({ ids: items.map((s) => s.id) }))}>
-            Sırayı kaydet
+            Save order
           </Button>
           <Button size="sm" variant="ghost" disabled={pending} onClick={() => setItems(sections)}>
-            Geri al
+            Undo
           </Button>
         </div>
       )}
@@ -100,15 +100,15 @@ export function SortableSections({ sections }: { sections: SectionListItem[] }) 
             <TableHeader>
               <TableRow>
                 <TableHead />
-                <TableHead>Sıra</TableHead>
-                <TableHead>Tablo</TableHead>
+                <TableHead>Order</TableHead>
+                <TableHead>Painting</TableHead>
                 <TableHead>Grid</TableHead>
-                <TableHead>Tile&apos;lar</TableHead>
-                <TableHead>Başlık dilleri</TableHead>
-                <TableHead>Tahmin</TableHead>
-                <TableHead>Renk</TableHead>
-                <TableHead>Oyuncu</TableHead>
-                <TableHead>Aktif</TableHead>
+                <TableHead>Tiles</TableHead>
+                <TableHead>Title languages</TableHead>
+                <TableHead>Answers</TableHead>
+                <TableHead>Colour</TableHead>
+                <TableHead>Players</TableHead>
+                <TableHead>Active</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

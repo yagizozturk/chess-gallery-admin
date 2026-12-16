@@ -15,7 +15,7 @@ import { fmtDateTime, fmtNumber } from "@/lib/format";
 import { adminDb, adminDbUntyped } from "@/lib/supabase/admin";
 import type { GameSettingRow } from "@/types/proposals";
 
-export const metadata: Metadata = { title: "Oyun ayarları" };
+export const metadata: Metadata = { title: "Game settings" };
 
 export default async function SettingsPage() {
   await requireAdmin();
@@ -46,30 +46,30 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="Oyun ayarları"
+        title="Game settings"
         description={
           features.gameSettings
-            ? `game_settings tablosundan okunur; oyun fonksiyonları değeri her çağrıda okur.${lastChange ? ` Son değişiklik ${fmtDateTime(lastChange.updated_at)}.` : ""}`
-            : "Şu an bu değerler oyunun SQL fonksiyonlarında sabit; aşağıda salt okunur gösteriliyor."
+            ? `Read from the game_settings table; the game functions read the value on every call.${lastChange ? ` Last changed ${fmtDateTime(lastChange.updated_at)}.` : ""}`
+            : "These values are currently hard-coded in the game's SQL functions; shown read-only below."
         }
       />
       {features.gameSettings ? (
         <Alert variant="destructive">
           <TriangleAlertIcon />
-          <AlertTitle>Canlı oyunu etkiler</AlertTitle>
-          <AlertDescription>Kaydedilen değer bir sonraki RPC çağrısından itibaren tüm oyunculara uygulanır. Her değişiklik audit log&apos;a yazılır.</AlertDescription>
+          <AlertTitle>Affects the live game</AlertTitle>
+          <AlertDescription>A saved value applies to all players from the next RPC call onwards. Every change is written to the audit log.</AlertDescription>
         </Alert>
       ) : (
-        <FeatureNotice feature="gameSettings">Bu migration mobil uygulamanın mantığını değiştirdiği için ayrıca incelenmeli.</FeatureNotice>
+        <FeatureNotice feature="gameSettings">This migration changes the mobile app&apos;s logic, so review it separately.</FeatureNotice>
       )}
       <SettingsFormCard values={values} editable={features.gameSettings} />
 
       <Card>
         <CardHeader>
-          <CardTitle>Section başına ayarlar</CardTitle>
+          <CardTitle>Per-section settings</CardTitle>
           <CardDescription>
-            Bonuslar ve tahmin kuralları her section&apos;da ayrı; <Link className="underline" href="/sections">Section&apos;lar</Link> ekranından düzenlenir. Başarım ödülleri{" "}
-            <Link className="underline" href="/achievements">Başarımlar</Link>&apos;da.
+            Bonuses and guess rules are set per section and edited on the <Link className="underline" href="/sections">Sections</Link> screen. Achievement rewards are under{" "}
+            <Link className="underline" href="/achievements">Achievements</Link>.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -78,10 +78,10 @@ export default async function SettingsPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Section</TableHead>
-                  <TableHead className="text-right">Final bonusu</TableHead>
-                  <TableHead className="text-right">Tahmin bekleme (kare)</TableHead>
-                  <TableHead className="text-right">Tahmin bonusu / kapalı kare</TableHead>
-                  <TableHead className="text-right">Tam koleksiyon</TableHead>
+                  <TableHead className="text-right">Final bonus</TableHead>
+                  <TableHead className="text-right">Guess cooldown (tiles)</TableHead>
+                  <TableHead className="text-right">Guess bonus / hidden tile</TableHead>
+                  <TableHead className="text-right">Full collection</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

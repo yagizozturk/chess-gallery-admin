@@ -50,12 +50,12 @@ export const createPuzzle = adminAction(PuzzleForm, async (input, admin) => {
   await replaceThemes(puzzleId, input.themes);
   await audit(admin, { action: "puzzle.create", targetType: "puzzle", targetId: puzzleId, after: input });
   revalidatePuzzles();
-  return { ok: true, data: puzzleId, message: "Puzzle eklendi" };
+  return { ok: true, data: puzzleId, message: "Puzzle added" };
 });
 
 export const updatePuzzle = adminAction(PuzzleForm.and(z.object({ id: Id })), async (input, admin) => {
   const before = await getPuzzle(input.id);
-  if (!before) throw new UserError("Puzzle bulunamadı.");
+  if (!before) throw new UserError("Puzzle not found.");
   const db = adminDb();
   const movesChanged =
     before.sequence.start_fen !== input.start_fen || before.sequence.setup_move !== input.setup_move || before.sequence.moves !== input.moves;
@@ -90,23 +90,23 @@ export const updatePuzzle = adminAction(PuzzleForm.and(z.object({ id: Id })), as
     after: input,
   });
   revalidatePuzzles(input.id);
-  return { ok: true, message: movesChanged && before.usage.attempts > 0 ? "Kaydedildi (oynanmış puzzle'ın hamleleri değişti, audit'e yazıldı)" : "Kaydedildi" };
+  return { ok: true, message: movesChanged && before.usage.attempts > 0 ? "Saved (moves of a played puzzle changed; recorded in the audit log)" : "Saved" };
 });
 
 export const setPuzzleActive = adminAction(z.object({ id: Id, active: z.boolean() }), async ({ id, active }, admin) => {
   must(await adminDb().from("puzzles").update({ is_active: active }).eq("id", id));
   await audit(admin, { action: active ? "puzzle.activate" : "puzzle.deactivate", targetType: "puzzle", targetId: id });
   revalidatePuzzles(id);
-  return { ok: true, message: active ? "Aktifleştirildi" : "Pasifleştirildi" };
+  return { ok: true, message: active ? "Activated" : "Deactivated" };
 });
 
 /** Only a puzzle nobody has played can be deleted (attempts and progress refer to it); otherwise deactivate it. */
-export const deletePuzzle = adminAction(z.object({ id: Id, reason: z.string().trim().min(3, "Sebep gerekli").max(500) }), async ({ id, reason }, admin) => {
+export const deletePuzzle = adminAction(z.object({ id: Id, reason: z.string().trim().min(3, "Reason is required").max(500) }), async ({ id, reason }, admin) => {
   const detail = await getPuzzle(id);
-  if (!detail) throw new UserError("Puzzle bulunamadı.");
+  if (!detail) throw new UserError("Puzzle not found.");
   const usage = await puzzleUsage(id);
   if (usage.attempts > 0 || usage.progress > 0) {
-    throw new UserError(`Bu puzzle oynanmış (${usage.attempts} deneme, ${usage.progress} ilerleme kaydı). Silinemez; pasifleştir.`);
+    throw new UserError(`This puzzle has been played (${usage.attempts} attempts, ${usage.progress} progress records). It can't be deleted; deactivate it instead.`);
   }
   const db = adminDb();
   must(await db.from("puzzles").delete().eq("id", id));
@@ -119,7 +119,7 @@ export const deletePuzzle = adminAction(z.object({ id: Id, reason: z.string().tr
     before: { ...detail.puzzle, sequence: detail.sequence, themes: detail.themes.map((t) => ({ slug: t.slug, weight: t.weight })) },
   });
   revalidatePuzzles();
-  return { ok: true, message: "Puzzle silindi" };
+  return { ok: true, message: "Puzzle deleted" };
 });
 
 /** Bulk activate / deactivate the puzzles selected in the list. */
@@ -127,7 +127,7 @@ export const setPuzzlesActive = adminAction(z.object({ ids: z.array(Id).min(1).m
   must(await adminDb().from("puzzles").update({ is_active: active }).in("id", ids));
   await audit(admin, { action: active ? "puzzle.bulk_activate" : "puzzle.bulk_deactivate", targetType: "puzzle", after: { ids } });
   revalidatePuzzles();
-  return { ok: true, message: `${ids.length} puzzle ${active ? "aktifleştirildi" : "pasifleştirildi"}` };
+  return { ok: true, message: `${ids.length} puzzles ${active ? "activated" : "deactivated"}` };
 });
 
 // -----------------------------------------------------------------------------
@@ -137,13 +137,13 @@ const ImportForm = z.instanceof(FormData);
 
 async function readImport(form: FormData) {
   const file = form.get("file");
-  if (!(file instanceof File) || file.size === 0) throw new UserError("CSV dosyası seç.");
-  if (file.size > MAX_CSV_BYTES) throw new UserError("Dosya 50 MB'tan büyük. Lichess dosyasından bir parça kesip yükle (ör. head -n 200000).");
-  if (/\.zst$/i.test(file.name)) throw new UserError("Sıkıştırılmış .zst dosyası okunamaz; önce aç: zstd -d lichess_db_puzzle.csv.zst");
+  if (!(file instanceof File) || file.size === 0) throw new UserError("Choose a CSV file.");
+  if (file.size > MAX_CSV_BYTES) throw new UserError("File is larger than 50 MB. Cut a chunk from the Lichess file and upload that (e.g. head -n 200000).");
+  if (/\.zst$/i.test(file.name)) throw new UserError("Compressed .zst files can't be read; decompress first: zstd -d lichess_db_puzzle.csv.zst");
   const parsed = ImportOptionsSchema.safeParse(Object.fromEntries([...form.entries()].filter(([k]) => k !== "file")));
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    throw new UserError(issue ? `${issue.path.join(".")}: ${issue.message}` : "Geçersiz seçenek");
+    throw new UserError(issue ? `${issue.path.join(".")}: ${issue.message}` : "Invalid option");
   }
   return { text: await file.text(), options: parsed.data, name: file.name, size: file.size };
 }
@@ -151,7 +151,7 @@ async function readImport(form: FormData) {
 export const previewImport = adminAction(ImportForm, async (form) => {
   const { text, options } = await readImport(form);
   const summary = await summarize(text, options);
-  return { ok: true, data: summary, message: `${summary.selected} puzzle seçildi, ${summary.toInsert} yeni` };
+  return { ok: true, data: summary, message: `${summary.selected} puzzles selected, ${summary.toInsert} new` };
 });
 
 export const runImport = adminAction(ImportForm, async (form, admin) => {
@@ -173,6 +173,6 @@ export const runImport = adminAction(ImportForm, async (form, admin) => {
   return {
     ok: true,
     data: result.summary satisfies ImportSummary,
-    message: `${result.inserted} puzzle eklendi${result.summary.existing ? `, ${result.summary.existing} zaten vardı` : ""}${result.themesAdded ? `, ${result.themesAdded} yeni tema` : ""}`,
+    message: `${result.inserted} puzzles added${result.summary.existing ? `, ${result.summary.existing} already existed` : ""}${result.themesAdded ? `, ${result.themesAdded} new themes` : ""}`,
   };
 });

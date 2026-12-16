@@ -47,33 +47,33 @@ export function AchievementDialog({ achievement, onClose }: { achievement: Achie
       <DialogContent>
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{isNew ? "Yeni başarım" : `Başarımı düzenle: ${achievement.slug}`}</DialogTitle>
+            <DialogTitle>{isNew ? "New achievement" : `Edit achievement: ${achievement.slug}`}</DialogTitle>
             <DialogDescription>
-              Oyun başarımları slug ile bulur, uygulama da adını slug ile çevirir; slug sonradan değiştirilemez. Coin ödülündeki değişiklik sadece bundan
-              sonra kazananlara uygulanır.
+              The game finds achievements by slug and the app translates their names by slug, so the slug cannot be changed later. A change to the coin
+              reward only applies to players who earn it from now on.
             </DialogDescription>
           </DialogHeader>
           {isNew && (
             <Alert>
               <TriangleAlertIcon />
               <AlertDescription>
-                Oyunda bu başarım için bir kural yok: kendiliğinden kimseye verilmez, sadece buradan elle verilebilir. Uygulamada çevirisi olmadığı için
-                adı görünmeyebilir.
+                The game has no rule for this achievement: it is never granted automatically, only manually from here. Its name may not show in the app
+                because it has no translation there.
               </AlertDescription>
             </Alert>
           )}
           <FieldGroup>
             <TextField control={form.control} name="slug" label="Slug" disabled={!isNew} placeholder="first_week" />
-            <TextField control={form.control} name="title" label="Başlık" />
-            <TextareaField control={form.control} name="description" label="Açıklama" rows={2} />
-            <TextField control={form.control} name="coin_reward" label="Coin ödülü" type="number" inputMode="numeric" />
+            <TextField control={form.control} name="title" label="Title" />
+            <TextareaField control={form.control} name="description" label="Description" rows={2} />
+            <TextField control={form.control} name="coin_reward" label="Coin reward" type="number" inputMode="numeric" />
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
-              Vazgeç
+              Cancel
             </Button>
             <Button type="submit" disabled={pending}>
-              {pending && <Spinner />} Kaydet
+              {pending && <Spinner />} Save
             </Button>
           </DialogFooter>
         </form>

@@ -37,9 +37,9 @@ function checkLottie(bytes: Buffer): { w: number; h: number } {
   try {
     json = JSON.parse(bytes.toString("utf8")) as Record<string, unknown>;
   } catch {
-    throw new UserError("JSON dosyası okunamadı.");
+    throw new UserError("Could not read the JSON file.");
   }
-  if (!("v" in json) || !Array.isArray(json.layers)) throw new UserError("Dosya bir Lottie animasyonu değil.");
+  if (!("v" in json) || !Array.isArray(json.layers)) throw new UserError("The file is not a Lottie animation.");
   return { w: Number(json.w), h: Number(json.h) };
 }
 
@@ -51,9 +51,9 @@ export async function setDecoration(sectionId: string, bend: number, file: { nam
   const db = adminDb();
   const { data: section, error } = await db.from("sections").select("grid_rows, grid_cols").eq("id", sectionId).maybeSingle();
   if (error) throw error;
-  if (!section) throw new UserError("Section bulunamadı.");
+  if (!section) throw new UserError("Section not found.");
   const bends = bendCount(section.grid_rows * section.grid_cols);
-  if (!Number.isInteger(bend) || bend < 0 || bend >= bends) throw new UserError(`Bu section'da dönemeçler 0–${bends - 1}.`);
+  if (!Number.isInteger(bend) || bend < 0 || bend >= bends) throw new UserError(`This section's bends are 0–${bends - 1}.`);
 
   const { data: old, error: oldError } = await db
     .from("section_decorations")
@@ -67,8 +67,8 @@ export async function setDecoration(sectionId: string, bend: number, file: { nam
   if (file) {
     const ext = extOf(file.name);
     const type = TYPES[ext];
-    if (!type) throw new UserError(`Dosya ${Object.keys(TYPES).join(", ")} olmalı.`);
-    if (file.bytes.byteLength > MAX_BYTES) throw new UserError("Dosya 2 MB'tan büyük.");
+    if (!type) throw new UserError(`The file must be ${Object.keys(TYPES).join(", ")}.`);
+    if (file.bytes.byteLength > MAX_BYTES) throw new UserError("The file is larger than 2 MB.");
     if (type.kind === "lottie") checkLottie(file.bytes);
     const hash = createHash("sha256").update(file.bytes).digest("hex").slice(0, 10);
     path = `${sectionId}/${bend}-${hash}${ext}`;
@@ -106,16 +106,16 @@ export async function setGate(sectionId: string, file: { name: string; bytes: Bu
       ext = ".png";
     }
     const type = TYPES[ext];
-    if (!type) throw new UserError(`Kapı .svg, ${Object.keys(TYPES).join(", ")} olmalı.`);
-    if (bytes.byteLength > MAX_BYTES) throw new UserError("Dosya 2 MB'tan büyük.");
+    if (!type) throw new UserError(`The gate must be .svg, ${Object.keys(TYPES).join(", ")}.`);
+    if (bytes.byteLength > MAX_BYTES) throw new UserError("The file is larger than 2 MB.");
 
     let width: number | undefined;
     let height: number | undefined;
     if (type.kind === "lottie") ({ w: width, h: height } = checkLottie(bytes));
     else ({ width, height } = await sharp(bytes).metadata());
-    if (!width || !height) throw new UserError("Görselin boyutu okunamadı.");
+    if (!width || !height) throw new UserError("Could not read the image size.");
     const aspect = Math.round((height / width) * 10000) / 10000;
-    if (aspect > 4) throw new UserError("Görsel genişliğinin 4 katından uzun olamaz.");
+    if (aspect > 4) throw new UserError("The image cannot be more than 4 times taller than it is wide.");
 
     const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 10);
     path = `${sectionId}/gate-${hash}${ext}`;

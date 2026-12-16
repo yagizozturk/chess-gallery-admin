@@ -24,7 +24,7 @@ export function useUrlParam(name: string) {
   return [value, set] as const;
 }
 
-export function UrlSearch({ name = "q", placeholder = "Ara…" }: { name?: string; placeholder?: string }) {
+export function UrlSearch({ name = "q", placeholder = "Search…" }: { name?: string; placeholder?: string }) {
   const [value, set] = useUrlParam(name);
   const [text, setText] = useState(value);
   const [seen, setSeen] = useState(value);
@@ -46,7 +46,7 @@ export function UrlSearch({ name = "q", placeholder = "Ara…" }: { name?: strin
       {text && (
         <button
           type="button"
-          aria-label="Temizle"
+          aria-label="Clear"
           className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           onClick={() => {
             setText("");
@@ -66,7 +66,7 @@ export function UrlSelect({
   name,
   label,
   options,
-  allLabel = "Tümü",
+  allLabel = "All",
   fallback,
 }: {
   name: string;
@@ -145,7 +145,7 @@ export function ClearFilters({ names }: { names: string[] }) {
         router.push(`${pathname}?${params.toString()}`);
       }}
     >
-      <XIcon /> Filtreleri temizle
+      <XIcon /> Clear filters
     </Button>
   );
 }

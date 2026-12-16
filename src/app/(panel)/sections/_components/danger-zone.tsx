@@ -21,34 +21,34 @@ export function DangerZone({
   return (
     <Card className="border-destructive/40">
       <CardHeader>
-        <CardTitle>Tehlikeli bölge</CardTitle>
+        <CardTitle>Danger zone</CardTitle>
         <CardDescription>{playerSummary}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">
         <ConfirmAction
-          trigger={active ? "Pasifleştir" : "Aktifleştir"}
+          trigger={active ? "Deactivate" : "Activate"}
           destructive={active}
           triggerVariant="outline"
-          title={active ? "Section pasifleştirilsin mi?" : "Section aktifleştirilsin mi?"}
+          title={active ? "Deactivate section?" : "Activate section?"}
           description={
             active
-              ? "Haritadan kalkar. Oyuncuların ilerlemesi silinmez; sonraki section'ların kilidi bu section yokmuş gibi hesaplanır."
-              : "Haritada görünür. Görsel kesilmiş ve en az bir kabul edilen cevap olmalı."
+              ? "It is removed from the map. Player progress is kept; later sections unlock as if this section did not exist."
+              : "It appears on the map. The image must be sliced and there must be at least one accepted answer."
           }
-          confirmLabel={active ? "Pasifleştir" : "Aktifleştir"}
+          confirmLabel={active ? "Deactivate" : "Activate"}
           action={() => setSectionActive({ id: sectionId, active: !active })}
         />
         <ConfirmAction
-          trigger="Section'ı sil"
+          trigger="Delete section"
           disabled={!canDelete}
           requireReason
-          title="Section kalıcı olarak silinsin mi?"
-          description="Tablo, başlıklar, kabul edilen cevaplar, chapter'lar, süsler, kapı ve Storage'daki dosyalar silinir. Geri alınamaz."
-          confirmLabel="Sil"
+          title="Permanently delete section?"
+          description="The painting, titles, accepted answers, chapters, decorations, gate and files in Storage are deleted. This cannot be undone."
+          confirmLabel="Delete"
           action={(reason) => deleteSection({ id: sectionId, reason })}
           onDone={() => router.push("/sections")}
         />
-        {!canDelete && <p className="w-full text-sm text-muted-foreground">Oyuncu verisi olduğu için silinemez; pasifleştirebilirsin.</p>}
+        {!canDelete && <p className="w-full text-sm text-muted-foreground">Cannot be deleted because there is player data; you can deactivate it instead.</p>}
       </CardContent>
     </Card>
   );

@@ -31,11 +31,11 @@ function Json({ value }: { value: unknown }) {
 export function AuditTable({ rows, server, toolbar }: { rows: AdminAuditLogRow[]; server: ServerTableState; toolbar: React.ReactNode }) {
   const [open, setOpen] = useState<AdminAuditLogRow | null>(null);
   const columns: ColumnDef<AdminAuditLogRow>[] = [
-    { id: "created_at", header: "Zaman", enableSorting: false, cell: ({ row }) => <span className="whitespace-nowrap">{fmtDateTime(row.original.created_at)}</span> },
+    { id: "created_at", header: "Time", enableSorting: false, cell: ({ row }) => <span className="whitespace-nowrap">{fmtDateTime(row.original.created_at)}</span> },
     { id: "actor", header: "Admin", enableSorting: false, cell: ({ row }) => row.original.actor_email ?? <span className="font-mono text-xs">{row.original.actor_id}</span> },
     {
       id: "action",
-      header: "İşlem",
+      header: "Action",
       enableSorting: false,
       cell: ({ row }) => (
         <Badge variant={/delete|ban|reset|revoke|played/.test(row.original.action) ? "destructive" : "outline"} className="font-mono">
@@ -45,7 +45,7 @@ export function AuditTable({ rows, server, toolbar }: { rows: AdminAuditLogRow[]
     },
     {
       id: "target",
-      header: "Hedef",
+      header: "Target",
       enableSorting: false,
       cell: ({ row }) => {
         const href = targetHref(row.original.target_type, row.original.target_id);
@@ -59,11 +59,11 @@ export function AuditTable({ rows, server, toolbar }: { rows: AdminAuditLogRow[]
         );
       },
     },
-    { id: "reason", header: "Sebep", enableSorting: false, cell: ({ row }) => <span className="line-clamp-2 max-w-sm text-sm">{row.original.reason ?? "—"}</span> },
+    { id: "reason", header: "Reason", enableSorting: false, cell: ({ row }) => <span className="line-clamp-2 max-w-sm text-sm">{row.original.reason ?? "—"}</span> },
   ];
   return (
     <>
-      <DataTable columns={columns} data={rows} server={server} toolbar={toolbar} emptyText="Audit kaydı yok." onRowClick={setOpen} />
+      <DataTable columns={columns} data={rows} server={server} toolbar={toolbar} emptyText="No audit entries." onRowClick={setOpen} />
       <Sheet open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           {open && (
@@ -76,21 +76,21 @@ export function AuditTable({ rows, server, toolbar }: { rows: AdminAuditLogRow[]
               </SheetHeader>
               <div className="flex flex-col gap-4 px-4 pb-6 text-sm">
                 <div>
-                  <p className="font-medium">Hedef</p>
+                  <p className="font-medium">Target</p>
                   <p className="font-mono text-xs">
                     {open.target_type ?? "—"} {open.target_id ?? ""}
                   </p>
                 </div>
                 <div>
-                  <p className="font-medium">Sebep</p>
+                  <p className="font-medium">Reason</p>
                   <p>{open.reason ?? "—"}</p>
                 </div>
                 <div>
-                  <p className="mb-1 font-medium">Önce</p>
+                  <p className="mb-1 font-medium">Before</p>
                   <Json value={open.before} />
                 </div>
                 <div>
-                  <p className="mb-1 font-medium">Sonra</p>
+                  <p className="mb-1 font-medium">After</p>
                   <Json value={open.after} />
                 </div>
               </div>

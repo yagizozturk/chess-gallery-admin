@@ -29,7 +29,7 @@ export function AppSidebar({ email, ...props }: React.ComponentProps<typeof Side
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">Chess Gallery</span>
-                <span className="truncate text-xs">Yönetim paneli</span>
+                <span className="truncate text-xs">Admin panel</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>

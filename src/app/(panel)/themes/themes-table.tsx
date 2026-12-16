@@ -41,22 +41,22 @@ function ThemeDialog({ theme, categories, onClose }: { theme: ThemeRow | "new"; 
       <DialogContent>
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{isNew ? "Yeni tema" : `Temayı düzenle: ${theme.slug}`}</DialogTitle>
+            <DialogTitle>{isNew ? "New theme" : `Edit theme: ${theme.slug}`}</DialogTitle>
             <DialogDescription>
-              Uygulama temayı slug ile çevirir; çevirisi olmayan slug için buradaki başlığı gösterir. Bu yüzden slug sonradan değiştirilemez.
+              The app translates themes by slug and shows the title here for slugs without a translation. That&apos;s why the slug can&apos;t be changed later.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
             <TextField control={form.control} name="slug" label="Slug" disabled={!isNew} placeholder="back_rank_mate" />
-            <TextField control={form.control} name="title" label="Başlık" />
-            <TextField control={form.control} name="category" label="Kategori" description={`Var olanlar: ${categories.join(", ")}`} />
+            <TextField control={form.control} name="title" label="Title" />
+            <TextField control={form.control} name="category" label="Category" description={`Existing: ${categories.join(", ")}`} />
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
-              Vazgeç
+              Cancel
             </Button>
             <Button type="submit" disabled={pending}>
-              {pending && <Spinner />} Kaydet
+              {pending && <Spinner />} Save
             </Button>
           </DialogFooter>
         </form>
@@ -72,16 +72,16 @@ function MergeDialog({ theme, themes, onClose }: { theme: ThemeRow; themes: Them
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>&quot;{theme.title}&quot; temasını birleştir</DialogTitle>
+          <DialogTitle>Merge theme &quot;{theme.title}&quot;</DialogTitle>
           <DialogDescription>
-            {fmtNumber(theme.puzzles)} puzzle bağlantısı seçilen temaya taşınır (iki tema da varsa yüksek ağırlık kalır), sonra bu tema silinir.
+            {fmtNumber(theme.puzzles)} puzzle links are moved to the selected theme (if a puzzle has both, the higher weight is kept), then this theme is deleted.
           </DialogDescription>
         </DialogHeader>
         <Field>
-          <FieldLabel>Hedef tema</FieldLabel>
+          <FieldLabel>Target theme</FieldLabel>
           <Select items={items} value={into} onValueChange={(v) => setInto(String(v ?? ""))}>
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Seç…" />
+              <SelectValue placeholder="Select…" />
             </SelectTrigger>
             <SelectContent>
               {items.map((i) => (
@@ -94,15 +94,15 @@ function MergeDialog({ theme, themes, onClose }: { theme: ThemeRow; themes: Them
         </Field>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Vazgeç
+            Cancel
           </Button>
           <ConfirmAction
-            trigger="Birleştir"
+            trigger="Merge"
             triggerVariant="default"
             disabled={!into}
-            title="Temalar birleştirilsin mi?"
-            description="Bu işlem geri alınamaz."
-            confirmLabel="Birleştir"
+            title="Merge themes?"
+            description="This can't be undone."
+            confirmLabel="Merge"
             requireReason
             action={(reason) => mergeTheme({ id: theme.id, into, reason })}
             onDone={onClose}
@@ -118,12 +118,12 @@ export function ThemesTable({ themes, categories }: { themes: ThemeRow[]; catego
   const [merging, setMerging] = useState<ThemeRow | null>(null);
 
   const columns: ColumnDef<ThemeRow>[] = [
-    { accessorKey: "title", header: "Başlık" },
+    { accessorKey: "title", header: "Title" },
     { accessorKey: "slug", header: "Slug", cell: ({ row }) => <span className="font-mono text-xs">{row.original.slug}</span> },
-    { accessorKey: "category", header: "Kategori", cell: ({ row }) => <Badge variant="outline">{row.original.category}</Badge> },
+    { accessorKey: "category", header: "Category", cell: ({ row }) => <Badge variant="outline">{row.original.category}</Badge> },
     {
       accessorKey: "puzzles",
-      header: "Puzzle",
+      header: "Puzzles",
       cell: ({ row }) =>
         row.original.puzzles ? (
           <Link className="tabular-nums underline-offset-2 hover:underline" href={`/puzzles?theme=${row.original.slug}`}>
@@ -138,23 +138,23 @@ export function ThemesTable({ themes, categories }: { themes: ThemeRow[]; catego
       enableSorting: false,
       cell: ({ row }) => (
         <div className="flex justify-end gap-1">
-          <Button size="icon-sm" variant="ghost" aria-label="Düzenle" onClick={() => setEditing(row.original)}>
+          <Button size="icon-sm" variant="ghost" aria-label="Edit" onClick={() => setEditing(row.original)}>
             <PencilIcon />
           </Button>
-          <Button size="icon-sm" variant="ghost" aria-label="Birleştir" onClick={() => setMerging(row.original)}>
+          <Button size="icon-sm" variant="ghost" aria-label="Merge" onClick={() => setMerging(row.original)}>
             <GitMergeIcon />
           </Button>
           <ConfirmAction
             trigger={<Trash2Icon />}
             triggerVariant="ghost"
             triggerSize="icon-sm"
-            title={`"${row.original.title}" silinsin mi?`}
+            title={`Delete "${row.original.title}"?`}
             description={
               row.original.puzzles
-                ? `${fmtNumber(row.original.puzzles)} puzzle'dan bu tema kaldırılır (puzzle'lar kalır). Bu temanın ağır bastığı puzzle'larda uygulama artık başka bir tema gösterir.`
-                : "Hiçbir puzzle bu temayı kullanmıyor."
+                ? `This theme is removed from ${fmtNumber(row.original.puzzles)} puzzles (the puzzles stay). Puzzles where this theme had the highest weight will show a different theme in the app.`
+                : "No puzzle uses this theme."
             }
-            confirmLabel="Sil"
+            confirmLabel="Delete"
             requireReason
             action={(reason) => deleteTheme({ id: row.original.id, reason })}
           />
@@ -168,12 +168,12 @@ export function ThemesTable({ themes, categories }: { themes: ThemeRow[]; catego
       <DataTable
         columns={columns}
         data={themes}
-        searchPlaceholder="Tema ara…"
+        searchPlaceholder="Search themes…"
         initialSorting={[{ id: "puzzles", desc: true }]}
         pageSize={25}
         toolbar={
           <Button className="ml-auto" size="sm" onClick={() => setEditing("new")}>
-            <PlusIcon /> Yeni tema
+            <PlusIcon /> New theme
           </Button>
         }
       />

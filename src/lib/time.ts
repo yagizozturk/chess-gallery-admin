@@ -1,5 +1,5 @@
 /**
- * Europe/Istanbul days. Türkiye has used a fixed UTC+3 since 2016, so the offset is constant; the
+ * Europe/Istanbul days. Turkey has used a fixed UTC+3 since 2016, so the offset is constant; the
  * database computes the same days with `at time zone 'Europe/Istanbul'`.
  */
 const OFFSET_MS = 3 * 60 * 60 * 1000;
