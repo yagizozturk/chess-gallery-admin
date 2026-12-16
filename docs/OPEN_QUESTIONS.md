@@ -3,11 +3,7 @@
 Çalışırken çıkan belirsizlikler. Her birinde makul bir varsayılan seçildi ve uygulandı; değiştirmek istersen not düş.
 
 ## Altyapı
-1. **GitHub remote erişilemiyor.** `https://github.com/yagizozturk/chess-gallery-admin.git` için `git push` "Repository not found" dönüyor
-   (aynı makinede chess-gallery reposuna erişim çalışıyor, yani kimlik bilgisi var; repo yok ya da adı/izinleri farklı).
-   Varsayılan: commit'ler yerelde `main` dalında birikiyor, her ekranda push yeniden denendi. Repo açılınca `git push -u origin main` yeterli.
-   Son kontrol: repo adresi oturumsuz isteğe 404 veriyor (özel ya da yok). Makinedeki GitHub token'ı büyük ihtimalle sadece chess-gallery'ye
-   yetkili (fine-grained PAT); token'a bu repoyu ekle ya da repo adını kontrol et.
+1. **GitHub push** çalışma sırasında "Repository not found" döndü (repo o an erişilebilir değildi); 2026-12-16'da çözüldü, tüm commit'ler `origin/main`'de.
 2. **Tip komutu `--local` ile çalışmıyor.** Bu klasörde `supabase/config` yok ve lokal stack chess-gallery'nin özel portlarında.
    Varsayılan: `supabase gen types typescript --remote=postgresql://postgres:postgres@127.0.0.1:55322/postgres --schema public`
    (`npm run db:types`; `--db-url` CLI'da deprecated). Aynı lokal veritabanını okur.

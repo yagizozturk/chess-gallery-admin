@@ -1,8 +1,7 @@
 # Rapor
 
 Chess Gallery admin paneli: istenen 10 ekran ve migration durum sayfası bitti. Hepsi lokal Supabase stack'inde (chess-gallery, port 55321) denendi.
-Her ekrandan sonra `lint`, `typecheck` ve `build` geçti, sonra commit atıldı. **GitHub'a push hiç gitmedi** (aşağıda "Eksikler" 1).
-Commit'ler yerel `main` dalında duruyor.
+Her ekrandan sonra `lint`, `typecheck` ve `build` geçti, sonra commit atıldı. Commit'ler `origin/main`'de.
 
 ## Ne yapıldı
 
@@ -83,25 +82,23 @@ Dosyaları chess-gallery'ye sen taşıyacaksın. Panel, migration olmadan da der
 
 ## Eksikler ve bilinen sınırlar
 
-1. **Push yapılamadı.** Remote "Repository not found" dönüyor; oturumsuz istekte de 404. Makinedeki GitHub token'ı büyük ihtimalle sadece chess-gallery'ye yetkili ya da repo adı farklı. Erişim düzelince `git push -u origin main` yeterli; tüm commit'ler yerel `main`'de bekliyor.
-2. **Tarayıcıda görsel kontrol yapılmadı.** Sayfalar sadece HTTP ve HTML içeriğiyle doğrulandı. Görünüm, mobil düzen ve koyu tema gözle kontrol edilmedi.
-3. **Otomatik test yok** (unit veya e2e). Yukarıdaki testler elle yazılmış betiklerle yapıldı ve repoda değil.
-4. **Oyun ayarlarının düzenleme yolu denenmedi**, çünkü `game_settings` migration'ı lokal DB'ye uygulanmadı.
-5. **Ölçek sınırları:**
+1. **Tarayıcıda görsel kontrol yapılmadı.** Sayfalar sadece HTTP ve HTML içeriğiyle doğrulandı. Görünüm, mobil düzen ve koyu tema gözle kontrol edilmedi.
+2. **Otomatik test yok** (unit veya e2e). Yukarıdaki testler elle yazılmış betiklerle yapıldı ve repoda değil.
+3. **Oyun ayarlarının düzenleme yolu denenmedi**, çünkü `game_settings` migration'ı lokal DB'ye uygulanmadı.
+4. **Ölçek sınırları:**
    - Sıralama ve bazı istatistikler ledger satırlarını sunucuda topluyor. Birkaç yüz bin satıra kadar sorun olmaz; daha büyük veride bir RPC'ye taşınmalı.
    - Kullanıcı listesi her istekte tüm auth kullanıcılarını okuyor. On binlerce kullanıcıya kadar uygun.
    - Kullanıcı listesi sadece kayıt tarihine ve ada göre sıralanabiliyor; rating ve coin'e göre sıralama yok.
-6. **Lichess içe aktarma** en fazla 50 MB'lık açılmış `.csv` alıyor. Tam veritabanı (~1 GB) için chess-gallery'deki `npm run import:lichess` hâlâ doğru araç.
-7. **Uygulamayla elle senkron tutulması gerekenler:**
+5. **Lichess içe aktarma** en fazla 50 MB'lık açılmış `.csv` alıyor. Tam veritabanı (~1 GB) için chess-gallery'deki `npm run import:lichess` hâlâ doğru araç.
+6. **Uygulamayla elle senkron tutulması gerekenler:**
    - İpucu sınırı uygulamada da sabit (`MAX_HINTS_PER_PUZZLE`).
    - Uygulama tema ve başarım adlarını slug'a göre kendi çevirilerinden gösteriyor. Bu yüzden panelde değişen başlıklar uygulamada görünmez; yeni bir slug için uygulamaya çeviri eklenmeli.
-8. **Uzak ortam denenmedi.** Panel uzak projede denenmedi. İmzalı URL ve Storage ayarları uzak ortamda farklı olabilir; bkz. `slice.ts` `configure_storage_signing`.
-9. **İstenmeyen için yazılmayanlar:** kullanıcı silme, puzzle'ı adıma atama (karar 10c; öneri OPEN_QUESTIONS 10'da).
+7. **Uzak ortam denenmedi.** Panel uzak projede denenmedi. İmzalı URL ve Storage ayarları uzak ortamda farklı olabilir; bkz. `slice.ts` `configure_storage_signing`.
+8. **İstenmeyen için yazılmayanlar:** kullanıcı silme, puzzle'ı adıma atama (karar 10c; öneri OPEN_QUESTIONS 10'da).
 
 ## Açık sorular
 
 Ayrıntılar [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) içinde (28 madde). Öne çıkanlar:
-- **#1** push erişimi;
 - **#10** adıma puzzle atama önerisi;
 - **#19** `pick_puzzle` puzzle tipine bakmıyor, adım tipi sadece ikonu etkiliyor;
 - **#23** ilerleme sıfırlamada nelerin kaldığı;
