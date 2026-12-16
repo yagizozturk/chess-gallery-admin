@@ -1,3 +1,4 @@
+import { ScrollTextIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +9,7 @@ import { UserBadges } from "@/app/(panel)/users/users-table";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -62,6 +64,11 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
             {auth?.email ? ` · ${auth.email}` : ""} · kayıt {fmtDateTime(profile.created_at)}
             {auth?.lastSignInAt ? ` · son giriş ${fmtDateTime(auth.lastSignInAt)}` : ""}
           </>
+        }
+        actions={
+          <Button variant="outline" render={<Link href={`/audit?target=${profile.id}`} />}>
+            <ScrollTextIcon /> Audit kayıtları
+          </Button>
         }
       />
       {banned && (
