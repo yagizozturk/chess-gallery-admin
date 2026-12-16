@@ -32,3 +32,5 @@ Kararlar: soru listesine verilen cevaplar (10 → (c), 12 → ayrı dosya, diğe
 9. Oyun ayarları.
 10. Audit log.
 11. docs/REPORT.md, docs/OPEN_QUESTIONS.md.
+
+**Durum (2026-12-16):** 0–11 tamamlandı. Ayrıntı ve eksikler: [REPORT.md](REPORT.md).

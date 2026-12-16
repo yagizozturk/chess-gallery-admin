@@ -6,6 +6,8 @@
 1. **GitHub remote erişilemiyor.** `https://github.com/yagizozturk/chess-gallery-admin.git` için `git push` "Repository not found" dönüyor
    (aynı makinede chess-gallery reposuna erişim çalışıyor, yani kimlik bilgisi var; repo yok ya da adı/izinleri farklı).
    Varsayılan: commit'ler yerelde `main` dalında birikiyor, her ekranda push yeniden denendi. Repo açılınca `git push -u origin main` yeterli.
+   Son kontrol: repo adresi oturumsuz isteğe 404 veriyor (özel ya da yok). Makinedeki GitHub token'ı büyük ihtimalle sadece chess-gallery'ye
+   yetkili (fine-grained PAT); token'a bu repoyu ekle ya da repo adını kontrol et.
 2. **Tip komutu `--local` ile çalışmıyor.** Bu klasörde `supabase/config` yok ve lokal stack chess-gallery'nin özel portlarında.
    Varsayılan: `supabase gen types typescript --remote=postgresql://postgres:postgres@127.0.0.1:55322/postgres --schema public`
    (`npm run db:types`; `--db-url` CLI'da deprecated). Aynı lokal veritabanını okur.
@@ -51,3 +53,8 @@
 24. **Engelleme**: migration olmadan sadece Supabase Auth ban'ı (100 yıl) uygulanır; oturumu açık cihaz, access token süresi dolana kadar (varsayılan 1 saat) RPC çağırabilir. `20261216100300_player_ban.sql` uygulanınca `profiles.banned_at` da yazılır ve RPC'ler/sıralama engelliyi dışlar. Admin engellenemez, kimse kendini engelleyemez.
 25. **Admin yapma** sadece e-postalı (anonim olmayan) hesaplara; GoTrue `app_metadata`'yı birleştirdiği için yetki kaldırma `role: null` yazar. Kendi yetkini kaldıramazsın.
 26. **Coin düzeltmesi** migration olmadan kapalı (sebep ve yapan kişi ledger'da tutulamıyor). Pozitif ya da negatif; bakiye eksiye düşemez.
+
+## Migration'lar ve lokal veritabanı
+27. **Lokal veritabanına 6 öneri uygulandı** (karar 4: sadece lokal, test için): audit log, coin düzeltmesi, palet, ban, admin_test_guess, admin_stats. `game_settings` (ayrı inceleme) uygulanMADI; Ayarlar ekranının düzenleme yolu bu yüzden sadece migration'sız (salt okunur) hâliyle denendi. Uzak veritabanına hiçbir şey uygulanmadı.
+    Dikkat: `npm run db:types` artık önerilen tabloları da içeren tipler üretir. CLAUDE.md'deki kural gereği tipleri öneriler uygulanmamış şemadan üret: önce chess-gallery'de `npm run db:reset` (lokal veriyi siler) ya da tip dosyasını olduğu gibi bırak.
+28. **Audit kayıtlarının taşınması**: tablo gelmeden Storage'a (`admin-audit`) yazılan kayıtlar, Audit ekranındaki "Tabloya aktar" ile tabloya kopyalanır (zamanları korunur). Dosyalar silinmez; `imported.json` neyin kopyalandığını tutar, tekrar çalıştırmak çift kayıt üretmez.
