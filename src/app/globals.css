@@ -130,3 +130,12 @@
     @apply font-sans;
   }
 }
+/* Marketing home (src/app/home): the strip of map figures. */
+@keyframes landing-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

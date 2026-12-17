@@ -6,8 +6,22 @@ import { isAdminUser } from "@/lib/roles";
 
 const PUBLIC_PATHS = ["/login"];
 
+/** "/" for visitors: the marketing home page (src/app/home). Admins see the dashboard there. */
+const HOME = "/home";
+
+function rewriteHome(request: NextRequest) {
+  const target = request.nextUrl.clone();
+  target.pathname = HOME;
+  return NextResponse.rewrite(target);
+}
+
 /** Refreshes the session cookies and lets only admins past /login. */
 export async function updateSession(request: NextRequest) {
+  // A visitor without a Supabase session cookie gets the home page at once, without asking the Auth server.
+  if (request.nextUrl.pathname === "/" && !request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) {
+    return rewriteHome(request);
+  }
+
   let response = NextResponse.next({ request });
   const { url, anonKey } = publicEnv();
 
@@ -30,6 +44,12 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
   const isAdmin = isAdminUser(user);
+
+  if (!isAdmin && path === "/") {
+    const home = rewriteHome(request);
+    for (const cookie of response.cookies.getAll()) home.cookies.set(cookie);
+    return home;
+  }
 
   if (!isAdmin && !isPublic) {
     const target = request.nextUrl.clone();

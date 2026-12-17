@@ -8,7 +8,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Everything except Next's static files, images and the public pages /privacy and /contact (no session, no Supabase call).
-    "/((?!_next/static|_next/image|favicon.ico|(?:privacy|contact)(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Everything except Next's static files, images and the public pages /privacy, /contact and /home (no session, no Supabase call).
+    "/((?!_next/static|_next/image|favicon.ico|(?:privacy|contact|home)(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
