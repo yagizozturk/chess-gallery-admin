@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 
 import { AnswersPanel } from "@/app/(panel)/sections/_components/answers-panel";
 import { DangerZone } from "@/app/(panel)/sections/_components/danger-zone";
+import { NamesPanel } from "@/app/(panel)/sections/_components/names-panel";
 import { DescriptionsPanel } from "@/app/(panel)/sections/_components/descriptions-panel";
 import { DecorationsPanel } from "@/app/(panel)/sections/_components/decorations-panel";
 import { ImagePanel } from "@/app/(panel)/sections/_components/image-panel";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/sections/[id]">):
   return { title: detail ? detail.painting.title : "Section" };
 }
 
-const TABS = ["general", "titles", "description", "answers", "image", "decorations"] as const;
+const TABS = ["general", "name", "titles", "description", "answers", "image", "decorations"] as const;
 
 export default async function SectionPage({ params, searchParams }: PageProps<"/sections/[id]">) {
   await requireAdmin();
@@ -63,6 +64,8 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
         }
         description={
           <span className="flex flex-wrap items-center gap-3">
+            {detail.names.find((n) => n.locale === "en")?.name ?? detail.names[0]?.name}
+            {detail.names.length > 0 && " · "}
             {painting.artist} · {section.grid_rows}×{section.grid_cols} · {playerSummary}
             <PaletteSwatch name={detail.effectivePalette} pinned={detail.palette !== null} />
           </span>
@@ -77,6 +80,7 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
       <Tabs defaultValue={defaultTab}>
         <TabsList className="flex-wrap">
           <TabsTrigger value="general">General</TabsTrigger>
+          <TabsTrigger value="name">Section name ({detail.names.length})</TabsTrigger>
           <TabsTrigger value="titles">Titles ({detail.titles.length})</TabsTrigger>
           <TabsTrigger value="description">Description ({detail.descriptions.length})</TabsTrigger>
           <TabsTrigger value="answers">Accepted answers ({detail.answers.length})</TabsTrigger>
@@ -108,6 +112,10 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
           />
           {!features.palette && <FeatureNotice feature="palette">For now, the colour comes from the order among active sections.</FeatureNotice>}
           <DangerZone sectionId={id} active={section.is_active} playerSummary={playerSummary} canDelete={!busy} />
+        </TabsContent>
+
+        <TabsContent value="name" className="mt-4">
+          <NamesPanel sectionId={id} paintingTitle={painting.title} names={detail.names} />
         </TabsContent>
 
         <TabsContent value="titles" className="mt-4">

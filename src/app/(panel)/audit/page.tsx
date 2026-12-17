@@ -21,8 +21,9 @@ const ACTION_GROUPS = [
   { value: "achievement", label: "Achievement" },
   { value: "user", label: "User" },
   { value: "settings", label: "Settings" },
+  { value: "figure", label: "Map figure" },
 ];
-const TARGET_TYPES = ["section", "puzzle", "theme", "achievement", "user", "game_setting"];
+const TARGET_TYPES = ["section", "puzzle", "theme", "achievement", "user", "game_setting", "map_figure"];
 
 export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
   await requireAdmin();

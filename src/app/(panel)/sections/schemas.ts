@@ -41,3 +41,5 @@ export const ANSWER_LOCALE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 export const TITLE_LOCALE = /^[a-z]{2}(-[A-Z]{2})?$/;
 /** painting_descriptions.description: char_length <= 2000. */
 export const DESCRIPTION_MAX = 2000;
+/** section_names.name: char_length <= 60. */
+export const SECTION_NAME_MAX = 60;

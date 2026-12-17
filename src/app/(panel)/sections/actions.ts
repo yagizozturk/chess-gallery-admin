@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
-import { SectionForm, ANSWER_LOCALE, DESCRIPTION_MAX, TITLE_LOCALE } from "@/app/(panel)/sections/schemas";
+import { SectionForm, ANSWER_LOCALE, DESCRIPTION_MAX, SECTION_NAME_MAX, TITLE_LOCALE } from "@/app/(panel)/sections/schemas";
 import { adminAction, must, UserError } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { getFeatures } from "@/lib/features";
@@ -222,7 +222,7 @@ export const deleteSection = adminAction(z.object({ id: Id, reason: z.string().t
     targetType: "section",
     targetId: id,
     reason,
-    before: { section: detail.section, painting: detail.painting, titles: detail.titles, descriptions: detail.descriptions, answers: detail.answers },
+    before: { section: detail.section, painting: detail.painting, titles: detail.titles, names: detail.names, descriptions: detail.descriptions, answers: detail.answers },
   });
   revalidateSections();
   return { ok: true, message: "Section deleted." };
@@ -252,6 +252,40 @@ export const deleteTitle = adminAction(z.object({ sectionId: Id, paintingId: Id,
   await audit(admin, { action: "section.title_delete", targetType: "section", targetId: sectionId, before: { locale } });
   revalidateSections(sectionId);
   return { ok: true, message: `${locale} title deleted.` };
+});
+
+// -----------------------------------------------------------------------------
+// Section names (section_names): the room's name on the map line where the section starts
+// -----------------------------------------------------------------------------
+export const upsertSectionName = adminAction(
+  z.object({
+    sectionId: Id,
+    locale: z.string().trim().regex(TITLE_LOCALE, "Language code, e.g. en, tr or pt-BR"),
+    name: z.string().trim().min(1, "Write a name").max(SECTION_NAME_MAX, `At most ${SECTION_NAME_MAX} characters`),
+  }),
+  async ({ sectionId, ...row }, admin) => {
+    const db = adminDb();
+    const { data: before } = await db.from("section_names").select("name").eq("section_id", sectionId).eq("locale", row.locale).maybeSingle();
+    must(await db.from("section_names").upsert({ section_id: sectionId, ...row }));
+    await audit(admin, {
+      action: "section.name_upsert",
+      targetType: "section",
+      targetId: sectionId,
+      before: before ? { locale: row.locale, name: before.name } : null,
+      after: row,
+    });
+    revalidateSections(sectionId);
+    return { ok: true, message: `${row.locale} name saved.` };
+  },
+);
+
+export const deleteSectionName = adminAction(z.object({ sectionId: Id, locale: z.string() }), async ({ sectionId, locale }, admin) => {
+  const db = adminDb();
+  const { data: before } = await db.from("section_names").select("name").eq("section_id", sectionId).eq("locale", locale).maybeSingle();
+  must(await db.from("section_names").delete().eq("section_id", sectionId).eq("locale", locale));
+  await audit(admin, { action: "section.name_delete", targetType: "section", targetId: sectionId, before: { locale, name: before?.name ?? null } });
+  revalidateSections(sectionId);
+  return { ok: true, message: `${locale} name deleted.` };
 });
 
 // -----------------------------------------------------------------------------

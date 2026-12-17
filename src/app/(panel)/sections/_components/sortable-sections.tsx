@@ -35,7 +35,10 @@ function Row({ s, onToggle, busy }: { s: SectionListItem; onToggle: (active: boo
         <Link href={`/sections/${s.id}`} className="font-medium hover:underline">
           {s.title}
         </Link>
-        <div className="text-xs text-muted-foreground">{s.artist}</div>
+        <div className="text-xs text-muted-foreground">
+          {s.artist}
+          {s.name && <> · {s.name}</>}
+        </div>
       </TableCell>
       <TableCell className="tabular-nums">
         {s.grid_rows}×{s.grid_cols}

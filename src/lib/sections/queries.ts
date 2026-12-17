@@ -18,6 +18,8 @@ export type SectionListItem = {
   artist: string;
   answers: number;
   titles: string[];
+  /** section_names: the English name, else the first one. */
+  name: string | null;
   palette: PaletteName | null;
   /** The palette the app uses today: place among active sections, in turn. */
   effectivePalette: PaletteName | null;
@@ -41,7 +43,7 @@ export async function listSections(): Promise<SectionListItem[]> {
   const { data, error } = await db
     .from("sections")
     .select(
-      "id, order_index, grid_rows, grid_cols, is_active, tile_version, final_bonus, painting_id, paintings(title, artist, painting_answers(count), painting_titles(locale))",
+      "id, order_index, grid_rows, grid_cols, is_active, tile_version, final_bonus, painting_id, paintings(title, artist, painting_answers(count), painting_titles(locale)), section_names(locale, name)",
     )
     .order("order_index");
   if (error) throw error;
@@ -67,6 +69,7 @@ export async function listSections(): Promise<SectionListItem[]> {
       painting_answers: { count: number }[];
       painting_titles: { locale: string }[];
     } | null;
+    const names = (s.section_names ?? []) as { locale: string; name: string }[];
     const pinned = palettes.get(s.id) ?? null;
     return {
       id: s.id,
@@ -81,6 +84,7 @@ export async function listSections(): Promise<SectionListItem[]> {
       artist: painting?.artist ?? "—",
       answers: painting?.painting_answers?.[0]?.count ?? 0,
       titles: (painting?.painting_titles ?? []).map((t) => t.locale).sort(),
+      name: (names.find((n) => n.locale === "en") ?? names[0])?.name ?? null,
       palette: pinned,
       effectivePalette: effectivePalette(sections, s.id, pinned),
       players: players.get(s.id) ?? 0,
@@ -133,9 +137,10 @@ export async function getSection(id: string) {
     height: number;
   };
 
-  const [titles, descriptions, answers, decorations, gate, chapters, all, playerData] = await Promise.all([
+  const [titles, descriptions, names, answers, decorations, gate, chapters, all, playerData] = await Promise.all([
     db.from("painting_titles").select("*").eq("painting_id", painting.id).order("locale"),
     db.from("painting_descriptions").select("locale, description").eq("painting_id", painting.id).order("locale"),
+    db.from("section_names").select("locale, name").eq("section_id", id).order("locale"),
     db.from("painting_answers").select("*").eq("painting_id", painting.id).order("locale").order("answer"),
     db.from("section_decorations").select("*").eq("section_id", id).order("bend"),
     db.from("section_gates").select("*").eq("section_id", id).maybeSingle(),
@@ -143,7 +148,7 @@ export async function getSection(id: string) {
     db.from("sections").select("id, is_active, order_index"),
     sectionPlayerData(id),
   ]);
-  for (const r of [titles, descriptions, answers, decorations, gate, chapters, all]) if (r.error) throw r.error;
+  for (const r of [titles, descriptions, names, answers, decorations, gate, chapters, all]) if (r.error) throw r.error;
 
   let palette: PaletteName | null = null;
   if ((await getFeatures()).palette) {
@@ -156,6 +161,7 @@ export async function getSection(id: string) {
     painting,
     titles: titles.data ?? [],
     descriptions: descriptions.data ?? [],
+    names: names.data ?? [],
     answers: answers.data ?? [],
     decorations: decorations.data ?? [],
     gate: gate.data ?? null,

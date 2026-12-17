@@ -13,9 +13,9 @@ import { adminDb } from "@/lib/supabase/admin";
  * file is removed afterwards.
  */
 export const DECORATIONS_BUCKET = "decorations";
-const MAX_BYTES = 2 * 1024 * 1024;
+export const MAX_BYTES = 2 * 1024 * 1024;
 const GATE_WIDTH = 1290;
-const TYPES: Record<string, { kind: "lottie" | "image"; mime: string }> = {
+export const TYPES: Record<string, { kind: "lottie" | "image"; mime: string }> = {
   ".json": { kind: "lottie", mime: "application/json" },
   ".png": { kind: "image", mime: "image/png" },
   ".webp": { kind: "image", mime: "image/webp" },
@@ -27,12 +27,12 @@ export function bendCount(steps: number): number {
   return Math.max(1, Math.floor((steps - 1) / 2));
 }
 
-function extOf(name: string): string {
+export function extOf(name: string): string {
   const i = name.lastIndexOf(".");
   return i >= 0 ? name.slice(i).toLowerCase() : "";
 }
 
-function checkLottie(bytes: Buffer): { w: number; h: number } {
+export function checkLottie(bytes: Buffer): { w: number; h: number } {
   let json: Record<string, unknown>;
   try {
     json = JSON.parse(bytes.toString("utf8")) as Record<string, unknown>;
