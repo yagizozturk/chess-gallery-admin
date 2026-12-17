@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+
+import { APP_NAME, CONTACT_EMAIL, DEVELOPER as OWNER, PublicShell } from "@/components/public-shell";
 
 /**
  * Public privacy policy of the Chess Gallery app (the URL given to the App Store).
  * Outside the proxy's matcher (src/proxy.ts): no login, no session, no Supabase call.
  * Keep it in step with what the app in ../chess-gallery actually collects.
  */
-const APP = "Chess Gallery";
-const DEVELOPER = "Yağız Öztürk";
-const CONTACT = "yagizozturk@gmail.com";
+const APP = APP_NAME;
+const DEVELOPER = OWNER;
+const CONTACT = CONTACT_EMAIL;
 const EFFECTIVE = "17 December 2026";
 
 export const metadata: Metadata = {
@@ -37,7 +40,8 @@ function Mail() {
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-3xl px-5 py-12 leading-relaxed text-foreground sm:py-16">
+    <PublicShell>
+      <div className="leading-relaxed">
       <header className="space-y-2 border-b pb-8">
         <p className="text-sm font-medium text-muted-foreground">{APP}</p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Privacy Policy</h1>
@@ -219,8 +223,16 @@ export default function PrivacyPage() {
             <br />
             Email: <Mail />
           </p>
+          <p>
+            You can also reach us through the{" "}
+            <Link href="/contact" className="font-medium underline underline-offset-4">
+              contact page
+            </Link>
+            .
+          </p>
         </Section>
       </div>
-    </main>
+      </div>
+    </PublicShell>
   );
 }
