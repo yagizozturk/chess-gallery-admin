@@ -103,6 +103,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"map_figures": {
+                  Row: {
+                    "created_at": string,"kind": Database["public"]['Enums']["decoration_kind"],"storage_path": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"kind": Database["public"]['Enums']["decoration_kind"],"storage_path": string
+                  }
+                  Update: {
+                    "created_at"?: string,"kind"?: Database["public"]['Enums']["decoration_kind"],"storage_path"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"move_sequences": {
                   Row: {
                     "created_at": string,"id": string,"moves": string,"pgn": string | null,"setup_move": string | null,"start_fen": string
@@ -131,6 +145,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "painting_answers_painting_id_fkey"
+      columns: ["painting_id"]
+isOneToOne: false
+      referencedRelation: "paintings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"painting_descriptions": {
+                  Row: {
+                    "description": string,"locale": string,"painting_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description": string,"locale": string,"painting_id": string
+                  }
+                  Update: {
+                    "description"?: string,"locale"?: string,"painting_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "painting_descriptions_painting_id_fkey"
       columns: ["painting_id"]
 isOneToOne: false
       referencedRelation: "paintings"
@@ -427,6 +461,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"section_names": {
+                  Row: {
+                    "locale": string,"name": string,"section_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "locale": string,"name": string,"section_id": string
+                  }
+                  Update: {
+                    "locale"?: string,"name"?: string,"section_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "section_names_section_id_fkey"
+      columns: ["section_id"]
+isOneToOne: false
+      referencedRelation: "sections"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sections": {
                   Row: {
                     "created_at": string,"final_bonus": number,"full_collection_bonus": number,"grid_cols": number,"grid_rows": number,"guess_bonus_per_tile": number,"guess_cooldown_tiles": number,"id": string,"is_active": boolean,"order_index": number,"painting_id": string,"tile_version": number
@@ -500,6 +554,11 @@ isOneToOne: false
                            },
 "configure_storage_signing":
 { Args: { "p_service_role_key": string,"p_storage_internal_url"?: string,"p_storage_url": string }; Returns: undefined
+                           },
+"get_chapter_preview":
+{ Args: { "p_chapter_id": string }; Returns: {
+              "puzzle_rating": number,"theme_slug": string,"theme_title": string
+            }[]
                            },
 "get_journey":
 { Args: { "p_locale"?: string }; Returns: Json

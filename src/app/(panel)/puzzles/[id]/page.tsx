@@ -51,7 +51,7 @@ export default async function PuzzlePage({ params }: PageProps<"/puzzles/[id]">)
         actions={
           <>
             {puzzle.source === "lichess" && puzzle.source_id && (
-              <Button variant="ghost" render={<a href={`https://lichess.org/training/${puzzle.source_id}`} target="_blank" rel="noreferrer" />}>
+              <Button variant="ghost" nativeButton={false} render={<a href={`https://lichess.org/training/${puzzle.source_id}`} target="_blank" rel="noreferrer" />}>
                 <ExternalLinkIcon /> Lichess
               </Button>
             )}

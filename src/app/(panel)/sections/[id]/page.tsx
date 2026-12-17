@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 
 import { AnswersPanel } from "@/app/(panel)/sections/_components/answers-panel";
 import { DangerZone } from "@/app/(panel)/sections/_components/danger-zone";
+import { DescriptionsPanel } from "@/app/(panel)/sections/_components/descriptions-panel";
 import { DecorationsPanel } from "@/app/(panel)/sections/_components/decorations-panel";
 import { ImagePanel } from "@/app/(panel)/sections/_components/image-panel";
 import { PaletteSwatch } from "@/app/(panel)/sections/_components/palette-swatch";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/sections/[id]">):
   return { title: detail ? detail.painting.title : "Section" };
 }
 
-const TABS = ["general", "titles", "answers", "image", "decorations"] as const;
+const TABS = ["general", "titles", "description", "answers", "image", "decorations"] as const;
 
 export default async function SectionPage({ params, searchParams }: PageProps<"/sections/[id]">) {
   await requireAdmin();
@@ -67,7 +68,7 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
           </span>
         }
         actions={
-          <Button variant="outline" render={<Link href={`/chapters?section=${id}`} />}>
+          <Button variant="outline" nativeButton={false} render={<Link href={`/chapters?section=${id}`} />}>
             <ListOrderedIcon /> Chapters
           </Button>
         }
@@ -77,6 +78,7 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
         <TabsList className="flex-wrap">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="titles">Titles ({detail.titles.length})</TabsTrigger>
+          <TabsTrigger value="description">Description ({detail.descriptions.length})</TabsTrigger>
           <TabsTrigger value="answers">Accepted answers ({detail.answers.length})</TabsTrigger>
           <TabsTrigger value="image">Image and tiles</TabsTrigger>
           <TabsTrigger value="decorations">Decorations and gate</TabsTrigger>
@@ -110,6 +112,10 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
 
         <TabsContent value="titles" className="mt-4">
           <TitlesPanel sectionId={id} paintingId={painting.id} titles={detail.titles} />
+        </TabsContent>
+
+        <TabsContent value="description" className="mt-4">
+          <DescriptionsPanel sectionId={id} paintingId={painting.id} paintingTitle={painting.title} descriptions={detail.descriptions} />
         </TabsContent>
 
         <TabsContent value="answers" className="mt-4">

@@ -66,7 +66,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
           </>
         }
         actions={
-          <Button variant="outline" render={<Link href={`/audit?target=${profile.id}`} />}>
+          <Button variant="outline" nativeButton={false} render={<Link href={`/audit?target=${profile.id}`} />}>
             <ScrollTextIcon /> Audit entries
           </Button>
         }

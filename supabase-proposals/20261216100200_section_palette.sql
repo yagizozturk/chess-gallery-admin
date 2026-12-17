@@ -16,7 +16,7 @@ alter table public.sections
 comment on column public.sections.palette is
   'Name of a palette in sectionPalettes (src/theme.ts). Null: the palette of the section''s place on the map.';
 
--- get_journey: + palette of each section (body otherwise as in 20261213120000_section_gates.sql).
+-- get_journey: + palette of each section (body otherwise as in 20261216140000_map_figures.sql).
 create or replace function public.get_journey(p_locale text default 'en')
 returns jsonb
 language plpgsql
@@ -46,15 +46,21 @@ begin
             select jsonb_build_object('kind', g.kind, 'path', g.storage_path, 'aspect', g.aspect)
             from public.section_gates g
             where g.section_id = (s ->> 'section_id')::uuid
-          ))
+          ),
+          'name', private.section_name((s ->> 'section_id')::uuid, p_locale))
         order by ord)
       from jsonb_array_elements(v_journey -> 'sections') with ordinality as e (s, ord)
     ), '[]'::jsonb),
     'player', jsonb_build_object(
       -- The same sum as leaderboard_all_time.
       'coins', (select coalesce(sum(l.amount), 0)::bigint from public.currency_ledger l where l.user_id = v_user_id),
-      'clean_streak', coalesce((select st.current_clean_streak from public.player_streaks st where st.user_id = v_user_id), 0)
-    )
+      'clean_streak', coalesce((select st.current_clean_streak from public.player_streaks st where st.user_id = v_user_id), 0),
+      'day_streak', private.day_streak(v_user_id)
+    ),
+    'figures', coalesce((
+      select jsonb_agg(jsonb_build_object('kind', f.kind, 'path', f.storage_path) order by f.storage_path)
+      from public.map_figures f
+    ), '[]'::jsonb)
   );
 end;
 $$;

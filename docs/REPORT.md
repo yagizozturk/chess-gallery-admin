@@ -8,7 +8,7 @@ Her ekrandan sonra `lint`, `typecheck` ve `build` geçti, sonra commit atıldı.
 | Ekran | Yol | Neler var |
 |---|---|---|
 | Dashboard | `/` | Oyuncu, aktif oyuncu, çözülen puzzle ve coin kutuları. Günlük aktif oyuncu ve çözülen puzzle grafikleri (tablo görünümüyle). Aktif section'larda girme/bilme sayıları, son oyuncular. Adminler sayılmaz. |
-| Section'lar | `/sections`, `/sections/new`, `/sections/[id]` | Sürükle-bırak sıralama, aktif/pasif, oluşturma/düzenleme (tablo bilgisi, grid, bonuslar, palet). Dile göre başlıklar, kabul edilen cevaplar ve tahmin test aracı. Görsel yükleyince sunucuda kare kesimi (`slice.ts` ile aynı) ve kare önizlemesi. Dönemeç süsleri ve kapı görseli. Silme. |
+| Section'lar | `/sections`, `/sections/new`, `/sections/[id]` | Sürükle-bırak sıralama, aktif/pasif, oluşturma/düzenleme (tablo bilgisi, grid, bonuslar, palet). Dile göre başlıklar ve açıklamalar (`painting_descriptions`; oyundaki JSON'a yapıştırmak için "Copy JSON entry"), kabul edilen cevaplar ve tahmin test aracı. Görsel yükleyince sunucuda kare kesimi (`slice.ts` ile aynı) ve kare önizlemesi. Dönemeç süsleri ve kapı görseli. Silme. |
 | Chapter'lar | `/chapters` | Section seçimi, adım tipi, oyuncu verisi yoksa adım sırası. Adım başına oynanma istatistiği, oynanan puzzle'ların rating dağılımı. Adıma puzzle atanmıyor (karar 10c). |
 | Puzzle'lar | `/puzzles`, `/puzzles/[id]`, `/puzzles/new`, `/puzzles/import` | Filtreler: rating aralığı, tema, tip, durum, kaynak. Lichess id/UUID araması, toplu aktif/pasif. Detayda adım adım tahta (start_fen → kurulum hamlesi → çözüm; oyuncu rengine göre döner) ve oynanma istatistiği. Düzenleme hamleleri chess.js ile doğrular ve canlı önizleme gösterir. Pasifleştirme; silme sadece hiç oynanmamışsa. Lichess CSV içe aktarma: önizleme, filtreler, aynı UUIDv5 id'ler, var olanları atlama. |
 | Temalar ve tipler | `/themes` | Tema listesi (kullanım sayısıyla), ekleme/düzenleme (slug sabit), silme, başka temaya birleştirme. Puzzle tipleri salt okunur, puzzle ve adım sayılarıyla. |
@@ -59,7 +59,7 @@ Dosyaları chess-gallery'ye sen taşıyacaksın. Panel, migration olmadan da der
 |---|---|---|
 | `…100000_admin_audit_log.sql` | Audit tablosu | Kayıtlar Storage `admin-audit` bucket'ına JSON olarak yazılır |
 | `…100100_admin_coin_adjustment.sql` | Coin düzeltmesi (`admin_adjustment`, `note`, `created_by`) | Coin düzeltmesi kapalı |
-| `…100200_section_palette.sql` | Section'a sabit renk | Renk sıraya göre (salt okunur) |
+| `…100200_section_palette.sql` | Section'a sabit renk (içindeki `get_journey` oyunun `20261216140000_map_figures` sürümüne göre güncel) | Renk sıraya göre (salt okunur) |
 | `…100300_player_ban.sql` | `banned_at`: RPC'ler reddeder, sıralamada görünmez | Sadece Auth ban'ı; açık oturum token süresi dolana kadar (~1 saat) oynayabilir |
 | `…100400_admin_test_guess.sql` | Tahmin test aracı | Kapalı |
 | `…100500_admin_stats.sql` | Dashboard istatistikleri tek sorguda | Aynı sayılar PostgREST'ten hesaplanır (daha yavaş) |
@@ -94,7 +94,8 @@ Dosyaları chess-gallery'ye sen taşıyacaksın. Panel, migration olmadan da der
    - İpucu sınırı uygulamada da sabit (`MAX_HINTS_PER_PUZZLE`).
    - Uygulama tema ve başarım adlarını slug'a göre kendi çevirilerinden gösteriyor. Bu yüzden panelde değişen başlıklar uygulamada görünmez; yeni bir slug için uygulamaya çeviri eklenmeli.
 7. **Uzak ortam denenmedi.** Panel uzak projede denenmedi. İmzalı URL ve Storage ayarları uzak ortamda farklı olabilir; bkz. `slice.ts` `configure_storage_signing`.
-8. **İstenmeyen için yazılmayanlar:** kullanıcı silme, puzzle'ı adıma atama (karar 10c; öneri OPEN_QUESTIONS 10'da).
+8. **Oyunun 16–17 Aralık migration'larından panelde henüz olmayanlar:** `section_names` (section adları) ve `map_figures` (harita figürleri). Tipler güncel, ekranları yok.
+9. **İstenmeyen için yazılmayanlar:** kullanıcı silme, puzzle'ı adıma atama (karar 10c; öneri OPEN_QUESTIONS 10'da).
 
 ## Açık sorular
 

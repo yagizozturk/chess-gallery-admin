@@ -19,7 +19,7 @@ export default async function SectionsPage() {
         title="Sections"
         description="Each section is one painting. Drag and drop to change the order on the map; active ones are visible to players."
         actions={
-          <Button render={<Link href="/sections/new" />}>
+          <Button nativeButton={false} render={<Link href="/sections/new" />}>
             <PlusIcon /> New section
           </Button>
         }

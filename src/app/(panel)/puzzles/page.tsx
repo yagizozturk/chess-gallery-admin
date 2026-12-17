@@ -48,10 +48,10 @@ export default async function PuzzlesPage({ searchParams }: PageProps<"/puzzles"
         description={`${fmtNumber(total)} puzzles. For each chapter the game picks an active puzzle the player hasn't solved, close to their rating (±150, widening if needed); type doesn't affect the pick, inactive puzzles are never picked.`}
         actions={
           <>
-            <Button variant="outline" render={<Link href="/puzzles/import" />}>
+            <Button variant="outline" nativeButton={false} render={<Link href="/puzzles/import" />}>
               <UploadIcon /> Lichess CSV
             </Button>
-            <Button render={<Link href="/puzzles/new" />}>
+            <Button nativeButton={false} render={<Link href="/puzzles/new" />}>
               <PlusIcon /> New puzzle
             </Button>
           </>

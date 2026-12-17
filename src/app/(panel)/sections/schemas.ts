@@ -39,3 +39,5 @@ export type SectionFormValues = z.output<typeof SectionForm>;
 /** BCP 47 like painting_answers.locale; painting_titles.locale is stricter (xx or xx-YY). */
 export const ANSWER_LOCALE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 export const TITLE_LOCALE = /^[a-z]{2}(-[A-Z]{2})?$/;
+/** painting_descriptions.description: char_length <= 2000. */
+export const DESCRIPTION_MAX = 2000;

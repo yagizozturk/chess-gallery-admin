@@ -133,8 +133,9 @@ export async function getSection(id: string) {
     height: number;
   };
 
-  const [titles, answers, decorations, gate, chapters, all, playerData] = await Promise.all([
+  const [titles, descriptions, answers, decorations, gate, chapters, all, playerData] = await Promise.all([
     db.from("painting_titles").select("*").eq("painting_id", painting.id).order("locale"),
+    db.from("painting_descriptions").select("locale, description").eq("painting_id", painting.id).order("locale"),
     db.from("painting_answers").select("*").eq("painting_id", painting.id).order("locale").order("answer"),
     db.from("section_decorations").select("*").eq("section_id", id).order("bend"),
     db.from("section_gates").select("*").eq("section_id", id).maybeSingle(),
@@ -142,7 +143,7 @@ export async function getSection(id: string) {
     db.from("sections").select("id, is_active, order_index"),
     sectionPlayerData(id),
   ]);
-  for (const r of [titles, answers, decorations, gate, chapters, all]) if (r.error) throw r.error;
+  for (const r of [titles, descriptions, answers, decorations, gate, chapters, all]) if (r.error) throw r.error;
 
   let palette: PaletteName | null = null;
   if ((await getFeatures()).palette) {
@@ -154,6 +155,7 @@ export async function getSection(id: string) {
     section: { ...section, paintings: undefined },
     painting,
     titles: titles.data ?? [],
+    descriptions: descriptions.data ?? [],
     answers: answers.data ?? [],
     decorations: decorations.data ?? [],
     gate: gate.data ?? null,

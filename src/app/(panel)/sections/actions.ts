@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
-import { SectionForm, ANSWER_LOCALE, TITLE_LOCALE } from "@/app/(panel)/sections/schemas";
+import { SectionForm, ANSWER_LOCALE, DESCRIPTION_MAX, TITLE_LOCALE } from "@/app/(panel)/sections/schemas";
 import { adminAction, must, UserError } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { getFeatures } from "@/lib/features";
@@ -222,7 +222,7 @@ export const deleteSection = adminAction(z.object({ id: Id, reason: z.string().t
     targetType: "section",
     targetId: id,
     reason,
-    before: { section: detail.section, painting: detail.painting, titles: detail.titles, answers: detail.answers },
+    before: { section: detail.section, painting: detail.painting, titles: detail.titles, descriptions: detail.descriptions, answers: detail.answers },
   });
   revalidateSections();
   return { ok: true, message: "Section deleted." };
@@ -253,6 +253,44 @@ export const deleteTitle = adminAction(z.object({ sectionId: Id, paintingId: Id,
   revalidateSections(sectionId);
   return { ok: true, message: `${locale} title deleted.` };
 });
+
+// -----------------------------------------------------------------------------
+// Descriptions (painting_descriptions): shown to the player once the painting is revealed
+// -----------------------------------------------------------------------------
+export const upsertDescription = adminAction(
+  z.object({
+    sectionId: Id,
+    paintingId: Id,
+    locale: z.string().trim().regex(TITLE_LOCALE, "Language code, e.g. en, tr or pt-BR"),
+    description: z.string().trim().min(1, "Write a description").max(DESCRIPTION_MAX, `At most ${DESCRIPTION_MAX} characters`),
+  }),
+  async ({ sectionId, paintingId, ...row }, admin) => {
+    const db = adminDb();
+    const { data: before } = await db.from("painting_descriptions").select("description").eq("painting_id", paintingId).eq("locale", row.locale).maybeSingle();
+    must(await db.from("painting_descriptions").upsert({ painting_id: paintingId, ...row }));
+    await audit(admin, {
+      action: "section.description_upsert",
+      targetType: "section",
+      targetId: sectionId,
+      before: before ? { locale: row.locale, description: before.description } : null,
+      after: row,
+    });
+    revalidateSections(sectionId);
+    return { ok: true, message: `${row.locale} description saved.` };
+  },
+);
+
+export const deleteDescription = adminAction(
+  z.object({ sectionId: Id, paintingId: Id, locale: z.string() }),
+  async ({ sectionId, paintingId, locale }, admin) => {
+    const db = adminDb();
+    const { data: before } = await db.from("painting_descriptions").select("description").eq("painting_id", paintingId).eq("locale", locale).maybeSingle();
+    must(await db.from("painting_descriptions").delete().eq("painting_id", paintingId).eq("locale", locale));
+    await audit(admin, { action: "section.description_delete", targetType: "section", targetId: sectionId, before: { locale, description: before?.description ?? null } });
+    revalidateSections(sectionId);
+    return { ok: true, message: `${locale} description deleted.` };
+  },
+);
 
 export const addAnswers = adminAction(
   z.object({
