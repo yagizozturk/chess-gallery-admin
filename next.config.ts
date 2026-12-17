@@ -18,4 +18,6 @@ const nextConfig: NextConfig = {
   },
 };
 
+console.log("chess-gallery-admin: Next config loaded");
+
 export default nextConfig;
